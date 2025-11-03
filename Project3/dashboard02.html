@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Traffic Light System - Real-time Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .time-display {
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .data-table {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .data-table h3 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        th {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .last-updated {
+            text-align: center;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚦 Smart Traffic Light System</h1>
+            <p>Real-time Monitoring Dashboard</p>
+        </div>
+        
+        <div class="time-display">
+            <div id="current-time">Loading time...</div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>🚑 Ambulance Count</h3>
+                <div class="stat-number" id="ambulance-count">0</div>
+                <p>Today: <span id="today-ambulance">0</span> vehicles</p>
+            </div>
+            <div class="stat-card">
+                <h3>🚒 Fire Truck Count</h3>
+                <div class="stat-number" id="bomba-count">0</div>
+                <p>Today: <span id="today-bomba">0</span> vehicles</p>
+            </div>
+            <div class="stat-card">
+                <h3>🚓 Police Car Count</h3>
+                <div class="stat-number" id="police-count">0</div>
+                <p>Today: <span id="today-police">0</span> vehicles</p>
+            </div>
+            <div class="stat-card">
+                <h3>📊 Total Emergency Vehicles</h3>
+                <div class="stat-number" id="total-count">0</div>
+                <p>Today: <span id="today-total">0</span> vehicles</p>
+            </div>
+        </div>
+        
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3>24-Hour Vehicle Detection Statistics</h3>
+                <canvas id="hourlyChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Vehicle Type Distribution</h3>
+                <canvas id="typeChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="data-table">
+            <h3>Latest 10 Records from Database</h3>
+            <table id="records-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ambulance</th>
+                        <th>Fire Truck</th>
+                        <th>Police</th>
+                        <th>Total</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="last-updated">
+            Last Updated: <span id="update-time">--</span> | 
+            Auto Refresh: <span id="refresh-countdown">5</span> seconds
+        </div>
+    </div>
+
+    <script>
+        let hourlyChart, typeChart;
+        let refreshCountdown = 5;
+
+        // Update current time
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('current-time').textContent = timeString;
+        }
+
+        // Initialize charts
+        function initCharts() {
+            const ctx1 = document.getElementById('hourlyChart').getContext('2d');
+            const ctx2 = document.getElementById('typeChart').getContext('2d');
+            
+            hourlyChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Ambulance',
+                            data: [],
+                            borderColor: '#ff6b6b',
+                            backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Fire Truck',
+                            data: [],
+                            borderColor: '#ffa502',
+                            backgroundColor: 'rgba(255, 165, 2, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Police',
+                            data: [],
+                            borderColor: '#3742fa',
+                            backgroundColor: 'rgba(55, 66, 250, 0.1)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+            
+            typeChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Ambulance', 'Fire Truck', 'Police'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#ff6b6b', '#ffa502', '#3742fa']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update statistics
+        function updateStats(data) {
+            document.getElementById('ambulance-count').textContent = data.ambulance_count || 0;
+            document.getElementById('bomba-count').textContent = data.bomba_count || 0;
+            document.getElementById('police-count').textContent = data.police_count || 0;
+            document.getElementById('total-count').textContent = data.total_count || 0;
+        }
+
+        // Update today's statistics
+        function updateTodayStats(stats) {
+            document.getElementById('today-ambulance').textContent = stats.today_ambulance || 0;
+            document.getElementById('today-bomba').textContent = stats.today_bomba || 0;
+            document.getElementById('today-police').textContent = stats.today_police || 0;
+            document.getElementById('today-total').textContent = stats.today_total || 0;
+        }
+
+        // Update table with latest records
+        function updateTable(records) {
+            const tableBody = document.querySelector('#records-table tbody');
+            tableBody.innerHTML = '';
+            
+            records.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.id}</td>
+                    <td>${record.ambulance_count}</td>
+                    <td>${record.bomba_count}</td>
+                    <td>${record.police_count}</td>
+                    <td>${record.total_count}</td>
+                    <td>${record.timestamp}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Fetch data
+        async function fetchData() {
+            try {
+                const response = await fetch('http://localhost/Project3/get_traffic_data.php');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    updateStats(data.data.emergency_counts);
+                    updateTodayStats(data.data.today_stats);
+                    document.getElementById('update-time').textContent = data.data.last_updated;
+                    
+                    // Update pie chart
+                    typeChart.data.datasets[0].data = [
+                        data.data.emergency_counts.ambulance_count || 0,
+                        data.data.emergency_counts.bomba_count || 0,
+                        data.data.emergency_counts.police_count || 0
+                    ];
+                    typeChart.update();
+                }
+            } catch (error) {
+                console.error('Failed to fetch data:', error);
+            }
+        }
+
+        // Fetch historical data
+        async function fetchHistoricalData() {
+            try {
+                const response = await fetch('http://localhost/Project3/get_historical_data.php');
+                const data = await response.json();
+                
+                if (data.status === 'success' && hourlyChart) {
+                    const labels = data.data.map(item => item.hour);
+                    const ambulance = data.data.map(item => item.ambulance);
+                    const bomba = data.data.map(item => item.bomba);
+                    const police = data.data.map(item => item.police);
+                    
+                    hourlyChart.data.labels = labels;
+                    hourlyChart.data.datasets[0].data = ambulance;
+                    hourlyChart.data.datasets[1].data = bomba;
+                    hourlyChart.data.datasets[2].data = police;
+                    hourlyChart.update();
+                }
+            } catch (error) {
+                console.error('Failed to fetch historical data:', error);
+            }
+        }
+
+        // Fetch latest records
+        async function fetchLatestRecords() {
+            try {
+                const response = await fetch('http://localhost/Project3/get_latest_records.php');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    updateTable(data.records);
+                }
+            } catch (error) {
+                console.error('Failed to fetch latest records:', error);
+            }
+        }
+
+        // Countdown refresh
+        function startRefreshCountdown() {
+            const countdownElement = document.getElementById('refresh-countdown');
+            refreshCountdown = 5;
+            
+            const countdownInterval = setInterval(() => {
+                refreshCountdown--;
+                countdownElement.textContent = refreshCountdown;
+                
+                if (refreshCountdown <= 0) {
+                    clearInterval(countdownInterval);
+                    refreshData();
+                }
+            }, 1000);
+        }
+
+        // Refresh all data
+        async function refreshData() {
+            await fetchData();
+            await fetchHistoricalData();
+            await fetchLatestRecords();
+            startRefreshCountdown();
+        }
+
+        // Page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            refreshData();
+            
+            // Refresh historical data every 30 seconds
+            setInterval(fetchHistoricalData, 30000);
+            // Refresh latest records every 10 seconds
+            setInterval(fetchLatestRecords, 10000);
+        });
+    </script>
+</body>
+</html>

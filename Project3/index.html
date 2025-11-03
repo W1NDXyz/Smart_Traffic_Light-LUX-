@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Traffic Dashboard — PRO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="dashboard container">
+    <header>
+      <div class="title">
+        <h1>🚦 Smart Traffic Dashboard</h1>
+        <p class="subtitle">City Traffic Control • Live Monitoring • Manual Override</p>
+      </div>
+
+      <div class="controls">
+        <div class="status-wrap">
+          <span id="autoStatus" class="status online">ONLINE</span>
+          <small class="status-hint">AUTO MODE</small>
+        </div>
+
+        <label class="manual-switch">
+          <input type="checkbox" id="manualToggle">
+          <span class="slider"></span>
+          <span class="label-text">Manual Mode</span>
+        </label>
+
+        <button class="logout-btn" onclick="logoutDashboard()">Logout</button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon">🚨</div>
+        <div>
+          <div class="kpi-title">Emergency Vehicles</div>
+          <div class="kpi-value" id="emergencyCount">0</div>
+          <div class="kpi-sub" id="sessionInfo">Detected since session</div>
+        </div>
+      </div>
+
+      <div class="kpi-card" id="dateCard">
+        <div class="kpi-icon">📅</div>
+        <div>
+          <div class="kpi-title">Date Summary</div>
+          <div class="kpi-value" id="currentDate">--/--/----</div>
+          <div class="kpi-sub">Click to view daily report</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">⏱️</div>
+        <div>
+          <div class="kpi-title">Last Detection</div>
+          <div class="kpi-value" id="lastDetection">-</div>
+          <div class="kpi-sub">Local time</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">🌦️</div>
+        <div>
+          <div class="kpi-title">Weather (sim)</div>
+          <div class="kpi-value"><span id="temp">--</span>°C</div>
+          <div class="kpi-sub">
+            <span id="humidity">--</span>% • <span id="condition">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-row">
+      <div class="chart-panel">
+        <div class="panel-head">
+          <h3>📈 Vehicle Detections Over Time</h3>
+        </div>
+        <canvas id="vehicleLineChart"></canvas>
+      </div>
+
+      <div class="chart-panel mini">
+        <div class="panel-head">
+          <h3>🥧 Detection Ratio</h3>
+        </div>
+        <canvas id="vehiclePieChart"></canvas>
+        <div class="legend" id="pieLegend"></div>
+      </div>
+    </div>
+
+    <!-- Manual Traffic Control -->
+    <div class="control-section">
+      <div class="control-head">
+        <h3>🚦 Manual Traffic Light Control</h3>
+        <p class="muted">Toggle Manual Mode to enable buttons. In Auto Mode the system runs a timed cycle.</p>
+      </div>
+
+      <div class="traffic-grid-vertical">
+        <div class="traffic-column" data-lane="north">
+          <h4>North</h4>
+          <div class="btn-row">
+            <button class="btn red" onclick="manualControl('North','red')">Red</button>
+            <button class="btn yellow" onclick="manualControl('North','yellow')">Yellow</button>
+            <button class="btn green" onclick="manualControl('North','green')">Green</button>
+          </div>
+        </div>
+        <div class="traffic-column" data-lane="south">
+          <h4>South</h4>
+          <div class="btn-row">
+            <button class="btn red" onclick="manualControl('South','red')">Red</button>
+            <button class="btn yellow" onclick="manualControl('South','yellow')">Yellow</button>
+            <button class="btn green" onclick="manualControl('South','green')">Green</button>
+          </div>
+        </div>
+        <div class="traffic-column" data-lane="east">
+          <h4>East</h4>
+          <div class="btn-row">
+            <button class="btn red" onclick="manualControl('East','red')">Red</button>
+            <button class="btn yellow" onclick="manualControl('East','yellow')">Yellow</button>
+            <button class="btn green" onclick="manualControl('East','green')">Green</button>
+          </div>
+        </div>
+        <div class="traffic-column" data-lane="west">
+          <h4>West</h4>
+          <div class="btn-row">
+            <button class="btn red" onclick="manualControl('West','red')">Red</button>
+            <button class="btn yellow" onclick="manualControl('West','yellow')">Yellow</button>
+            <button class="btn green" onclick="manualControl('West','green')">Green</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event Log -->
+    <div class="event-log">
+      <h3>📜 Emergency Log</h3>
+      <table id="logTable">
+        <thead><tr><th>Time</th><th>Type</th><th>Details</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Daily Report Modal -->
+<div id="dailyReportModal" class="modal hidden">
+  <div class="modal-content">
+    <span class="close-btn" id="dailyReportClose">✖</span>
+    <h3>📊 Daily Emergency Summary</h3>
+    <input type="date" id="datePicker">
+
+    <!-- 2-Column Layout -->
+    <div class="report-container">
+      
+      <!-- LEFT SIDE — Daily Report -->
+      <div id="dailyReportContent" class="report-left">
+        <!-- Example content (auto-filled by JS) -->
+        <!-- Date: 2025-10-31 -->
+        <!-- Total Emergency Vehicles: 8 -->
+        <!-- 🌞 Day Shift (6AM–6PM): 0 -->
+        <!-- 🚑 Ambulance: 0 (0%) -->
+        <!-- 🚓 Police: 0 (0%) -->
+        <!-- 🚒 Fire Truck: 0 (0%) -->
+        <!-- 🌙 Night Shift (6PM–6AM): 8 -->
+        <!-- 🚑 Ambulance: 1 -->
+        <!-- 🚓 Police: 4 -->
+        <!-- 🚒 Fire Truck: 3 -->
+      </div>
+
+      <!-- RIGHT SIDE — Comparison Panel -->
+      <div class="comparison-panel glass-card report-right">
+        <h3><i class="fas fa-balance-scale"></i> Data Comparison</h3>
+
+        <label for="compareType">Select Comparison Type:</label>
+        <select id="compareType">
+          <option value="">-- Choose Type --</option>
+          <option value="dayNight">Day vs Night</option>
+          <option value="days">Between Days</option>
+          <option value="weeks">Between Weeks</option>
+          <option value="months">Between Months</option>
+          <option value="years">Between Years</option>
+        </select>
+
+        <!-- Dynamic input containers -->
+        <div id="compareInputs"></div>
+
+        <button id="compareBtn">Compare</button>
+
+        <!-- Results area -->
+        <div id="comparisonResult" class="comparison-result hidden"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+    
+
+    <!-- Popups & Alerts -->
+    <div id="emergencyAlert" class="emergency-alert hidden">🚨 Emergency Vehicle Detected!</div>
+    <div id="popupMessage" class="popup hidden"><p id="popupText">Message...</p></div>
+    <audio id="alertSound" src="https://www.soundjay.com/buttons/sounds/beep-07.mp3" preload="auto"></audio>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+<!-- 在 </body> 之前添加 -->
+<div id="debugInfo" style="position: fixed; bottom: 10px; left: 10px; background: rgba(0,0,0,0.8); color: white; padding: 10px; font-size: 12px; z-index: 10000;">
+  Debug: <span id="debugStatus">Loading...</span>
+</div>
+</html>
