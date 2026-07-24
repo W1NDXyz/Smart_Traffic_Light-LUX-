@@ -1,0 +1,26 @@
+ --- x11vnc loop: 116 ---
+
+ --- x11vnc loop: waiting for: 32106
+
+21/10/2025 20:26:42 passing arg to libvncserver: -rfbauth
+21/10/2025 20:26:42 passing arg to libvncserver: /home/opac/.vnc/passwd
+21/10/2025 20:26:42 x11vnc version: 0.9.16 lastmod: 2019-01-05  pid: 32106
+21/10/2025 20:26:42 -auth guess: using 'XAUTHORITY=/home/opac/.Xauthority' for disp=':0'
+21/10/2025 20:26:42 Wayland display server detected.
+21/10/2025 20:26:42 Wayland sessions are as of now only supported via -rawfb and the bundled deskshot utility. Exiting.
+
+ --- x11vnc loop: sleeping 2000 ms ---
+
+
+ --- x11vnc loop: 117 ---
+
+ --- x11vnc loop: waiting for: 32258
+
+21/10/2025 20:26:45 passing arg to libvncserver: -rfbauth
+21/10/2025 20:26:45 passing arg to libvncserver: /home/opac/.vnc/passwd
+21/10/2025 20:26:45 x11vnc version: 0.9.16 lastmod: 2019-01-05  pid: 32258
+21/10/2025 20:26:45 -auth guess: using 'XAUTHORITY=/home/opac/.Xauthority' for disp=':0'
+21/10/2025 20:26:45 Wayland display server detected.
+21/10/2025 20:26:45 Wayland sessions are as of now only supported via -rawfb and the bundled deskshot utility. Exiting.
+
+ --- x11vnc loop: sleeping 2000 ms ---

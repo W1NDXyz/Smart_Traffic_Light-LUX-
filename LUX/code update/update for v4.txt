@@ -1,0 +1,103 @@
+@app.route('/set', methods=['POST'])
+def api_set_color():
+    """
+    /set accepts:
+    - {"color":"green", "mode":"force", "duration":0}  => indefinite forced mode (duration omitted or 0)
+    - {"color":"green"} => set_once (transient)
+    """
+    data = request.get_json(force=True, silent=True) or {}
+    color = data.get("color", "").lower()
+    req_mode = data.get("mode", "").lower() if data.get("mode") else ""
+    duration = float(data.get("duration", 0)) if data.get("duration") is not None else 0
+
+    if color not in ("red", "yellow", "green"):
+        return jsonify({"status": "error", "message": "invalid color"}), 400
+
+    now = time.time()
+
+    # initialize last_color/last_time if absent
+    global last_color, last_time
+    if 'last_color' not in globals():
+        last_color = None
+        last_time = 0
+
+    # If force mode requested, set forced state persistently
+    if req_mode == "force":
+        with state_lock:
+            global mode, forced_mode
+            mode = "forced"
+            forced_mode["color"] = color
+            # duration 0 => indefinite
+            forced_mode["until"] = time.time() + duration if duration > 0 else 0.0
+            # set pattern to steady for green by default
+            forced_mode["pattern"] = "steady" if color == "green" else "steady"
+        return jsonify({"status": "ok", "mode": "forced", "color": color, "duration": duration})
+
+    # Otherwise: set once (used rarely). We'll let it set color but not change mode.
+    # Use debounce for repeated identical set_once calls.
+    if color == last_color and (now - last_time) < 0.5:
+        return jsonify({"status": "ignored", "reason": "same color too soon"})
+    last_color = color
+    last_time = now
+
+    with state_lock:
+        # only act as transient if not currently forced
+        if mode != "forced":
+            set_color(color)
+    return jsonify({"status": "ok", "action": "set_once", "color": color})
+
+
+
+-----------------------------------------------------------------------------
+
+
+
+def normal_cycle_loop():
+    global mode, forced_mode, stop_thread
+    while not stop_thread:
+        with state_lock:
+            current_mode = mode
+            fm = forced_mode.copy()
+        now = time.time()
+
+        if current_mode == "forced" and (fm["until"] == 0 or now < fm["until"]):
+            # If forced and color is green, hold steady green
+            if fm["color"] == "green":
+                set_color("green")
+                # small sleep to avoid busy loop
+                time.sleep(0.2)
+                continue
+            else:
+                # hold other forced colors steady
+                set_color(fm["color"])
+                time.sleep(0.2)
+                continue
+        else:
+            # check for forced expiry
+            with state_lock:
+                if mode == "forced" and (fm["until"] != 0 and time.time() >= fm["until"]):
+                    mode = "normal"
+                    forced_mode.update({"color": None, "until": 0.0, "pattern": "steady"})
+                    current_mode = "normal"
+
+        # Normal cycling:
+        set_color("green")
+        sleep_and_check(NORMAL_TIMINGS["green"])
+        set_color("yellow")
+        sleep_and_check(NORMAL_TIMINGS["yellow"])
+        set_color("red")
+        sleep_and_check(NORMAL_TIMINGS["red"])
+
+
+-----------------------------------------------------------------------------
+
+@app.route('/release', methods=['POST'])
+def api_release():
+    with state_lock:
+        global mode, forced_mode
+        mode = "normal"
+        forced_mode = {"color": None, "until": 0.0, "pattern": "steady"}
+    return jsonify({"status": "ok", "mode": "normal"})
+
+
+

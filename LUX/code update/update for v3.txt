@@ -1,0 +1,43 @@
+@app.route('/set', methods=['POST'])
+def api_set_color():
+    """
+    Basic endpoint (backwards compatible with your working curl).
+    Example: {"color":"green"} -> sets the light once (instant).
+    To force RoboRealm override: {"color":"green", "mode":"force", "duration":10}
+    """
+    data = request.get_json(force=True, silent=True) or {}
+    color = data.get("color", "").lower()
+    req_mode = data.get("mode", "").lower()
+    duration = float(data.get("duration", 0)) if data.get("duration") is not None else 0
+
+    if color not in ("red", "yellow", "green"):
+        return jsonify({"status": "error", "message": "invalid color"}), 400
+
+    # --- Debounce mechanism ---
+    now = time.time()
+    global last_color, last_time
+    try:
+        last_color
+    except NameError:
+        last_color = None
+        last_time = 0
+
+    # Only react if color changed OR at least 1 second passed
+    if color == last_color and (now - last_time) < 1.0:
+        return jsonify({"status": "ignored", "reason": "same color too soon"})
+
+    last_color = color
+    last_time = now
+    # --------------------------
+
+    if req_mode == "force":
+        with state_lock:
+            global mode, forced_mode
+            mode = "forced"
+            forced_mode["color"] = color
+            forced_mode["until"] = time.time() + duration if duration > 0 else 0.0
+        return jsonify({"status": "ok", "mode": "forced", "color": color, "duration": duration})
+    else:
+        with state_lock:
+            set_color(color)
+        return jsonify({"status": "ok", "action": "set_once", "color": color})

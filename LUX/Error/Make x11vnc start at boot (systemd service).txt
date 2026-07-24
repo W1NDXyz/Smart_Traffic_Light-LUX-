@@ -1,0 +1,15 @@
+sudo bash -c 'cat > /etc/systemd/system/x11vnc.service <<EOF
+[Unit]
+Description=Start x11vnc at startup
+After=graphical.target
+
+[Service]
+Type=simple
+User=pi
+Environment=DISPLAY=:0
+ExecStart=/usr/bin/x11vnc -auth guess -forever -loop -noxdamage -repeat -rfbauth /home/pi/.vnc/passwd -shared -o /home/pi/x11vnc.log
+Restart=on-failure
+
+[Install]
+WantedBy=graphical.target
+EOF'

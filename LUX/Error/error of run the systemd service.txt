@@ -1,0 +1,15 @@
+lines 1-13/13 (END)...skipping...
+× x11vnc.service - Start x11vnc at startup
+     Loaded: loaded (/etc/systemd/system/x11vnc.service; enabled; preset: enabled)
+     Active: failed (Result: exit-code) since Tue 2025-10-21 19:08:01 BST; 22s ago
+   Duration: 4ms
+    Process: 1842 ExecStart=/usr/bin/x11vnc -auth guess -forever -loop -noxdamage -repeat -rfbauth /home/pi/.vnc/passwd -shared -o /home/pi/x11vnc.log (code=exited, status=217/USER)
+   Main PID: 1842 (code=exited, status=217/USER)
+        CPU: 0
+
+Oct 21 19:08:01 raspberrypi systemd[1]: x11vnc.service: Scheduled restart job, restart counter is at 5.
+Oct 21 19:08:01 raspberrypi systemd[1]: Stopped x11vnc.service - Start x11vnc at startup.
+Oct 21 19:08:01 raspberrypi systemd[1]: x11vnc.service: Start request repeated too quickly.
+Oct 21 19:08:01 raspberrypi systemd[1]: x11vnc.service: Failed with result 'exit-code'.
+Oct 21 19:08:01 raspberrypi systemd[1]: Failed to start x11vnc.service - Start x11vnc at startup.
+~

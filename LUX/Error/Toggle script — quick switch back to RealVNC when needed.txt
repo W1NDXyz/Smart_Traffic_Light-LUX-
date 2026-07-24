@@ -1,0 +1,19 @@
+cat > ~/vnc_toggle.sh <<'EOF'
+#!/bin/bash
+if systemctl is-active --quiet vncserver-x11-serviced.service ; then
+  echo "Switching from RealVNC -> x11vnc..."
+  sudo systemctl stop vncserver-x11-serviced.service
+  sudo systemctl disable vncserver-x11-serviced.service
+  sudo systemctl enable x11vnc.service
+  sudo systemctl start x11vnc.service
+  echo "x11vnc started."
+else
+  echo "Switching from x11vnc -> RealVNC..."
+  sudo systemctl stop x11vnc.service
+  sudo systemctl disable x11vnc.service
+  sudo systemctl enable vncserver-x11-serviced.service
+  sudo systemctl start vncserver-x11-serviced.service
+  echo "RealVNC started."
+fi
+EOF
+chmod +x ~/vnc_toggle.sh

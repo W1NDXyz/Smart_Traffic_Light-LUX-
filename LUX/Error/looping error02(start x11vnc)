@@ -1,0 +1,97 @@
+opac@raspberrypi:~ $ x11vnc -display :0 -auth guess -rfbauth /home/opac/.vnc/passwd -forever -loop -noxdamage -repeat -shared
+
+ --- x11vnc loop: 1 ---
+
+ --- x11vnc loop: waiting for: 1384
+
+21/10/2025 20:38:21 passing arg to libvncserver: -rfbauth
+21/10/2025 20:38:21 passing arg to libvncserver: /home/opac/.vnc/passwd
+21/10/2025 20:38:21 x11vnc version: 0.9.16 lastmod: 2019-01-05  pid: 1384
+21/10/2025 20:38:22 -auth guess: using 'XAUTHORITY=/home/opac/.Xauthority' for disp=':0'
+21/10/2025 20:38:22 Using X display :0
+21/10/2025 20:38:22 rootwin: 0x169 reswin: 0x1800001 dpy: 0x2097438
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 ------------------ USEFUL INFORMATION ------------------
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 Wireframing: -wireframe mode is in effect for window moves.
+21/10/2025 20:38:22   If this yields undesired behavior (poor response, painting
+21/10/2025 20:38:22   errors, etc) it may be disabled:
+21/10/2025 20:38:22    - use '-nowf' to disable wireframing completely.
+21/10/2025 20:38:22    - use '-nowcr' to disable the Copy Rectangle after the
+21/10/2025 20:38:22      moved window is released in the new position.
+21/10/2025 20:38:22   Also see the -help entry for tuning parameters.
+21/10/2025 20:38:22   You can press 3 Alt_L's (Left "Alt" key) in a row to 
+21/10/2025 20:38:22   repaint the screen, also see the -fixscreen option for
+21/10/2025 20:38:22   periodic repaints.
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 XFIXES available on display, resetting cursor mode
+21/10/2025 20:38:22   to: '-cursor most'.
+21/10/2025 20:38:22   to disable this behavior use: '-cursor arrow'
+21/10/2025 20:38:22   or '-noxfixes'.
+21/10/2025 20:38:22 using XFIXES for cursor drawing.
+21/10/2025 20:38:22 GrabServer control via XTEST.
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 Scroll Detection: -scrollcopyrect mode is in effect to
+21/10/2025 20:38:22   use RECORD extension to try to detect scrolling windows
+21/10/2025 20:38:22   (induced by either user keystroke or mouse input).
+21/10/2025 20:38:22   If this yields undesired behavior (poor response, painting
+21/10/2025 20:38:22   errors, etc) it may be disabled via: '-noscr'
+21/10/2025 20:38:22   Also see the -help entry for tuning parameters.
+21/10/2025 20:38:22   You can press 3 Alt_L's (Left "Alt" key) in a row to 
+21/10/2025 20:38:22   repaint the screen, also see the -fixscreen option for
+21/10/2025 20:38:22   periodic repaints.
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 XKEYBOARD: number of keysyms per keycode 7 is greater
+21/10/2025 20:38:22   than 4 and 192 keysyms are mapped above 4.
+21/10/2025 20:38:22   Automatically switching to -xkb mode.
+21/10/2025 20:38:22   If this makes the key mapping worse you can
+21/10/2025 20:38:22   disable it with the "-noxkb" option.
+21/10/2025 20:38:22   Also, remember "-remap DEAD" for accenting characters.
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 X FBPM extension not supported.
+21/10/2025 20:38:22 X display is capable of DPMS.
+21/10/2025 20:38:22 --------------------------------------------------------
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 Default visual ID: 0x21
+21/10/2025 20:38:22 Read initial data from X display into framebuffer.
+21/10/2025 20:38:22 initialize_screen: fb_depth/fb_bpp/fb_Bpl 24/32/7680
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 X display :0 is 32bpp depth=24 true color
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 Autoprobing TCP port 
+21/10/2025 20:38:22 Autoprobing selected TCP port 5900
+21/10/2025 20:38:22 Autoprobing TCP6 port 
+21/10/2025 20:38:22 Autoprobing selected TCP6 port 5900
+21/10/2025 20:38:22 listen6: bind: Address already in use
+21/10/2025 20:38:22 Not listening on IPv6 interface.
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 Xinerama is present and active (e.g. multi-head).
+21/10/2025 20:38:22 Xinerama: number of sub-screens: 1
+21/10/2025 20:38:22 Xinerama: no blackouts needed (only one sub-screen)
+21/10/2025 20:38:22 
+21/10/2025 20:38:22 fb read rate: 204 MB/sec
+21/10/2025 20:38:22 fast read: reset -wait  ms to: 10
+21/10/2025 20:38:22 fast read: reset -defer ms to: 10
+21/10/2025 20:38:22 The X server says there are 10 mouse buttons.
+21/10/2025 20:38:22 screen setup finished.
+21/10/2025 20:38:22 
+
+The VNC desktop is:      raspberrypi:0
+PORT=5900
+
+******************************************************************************
+Have you tried the x11vnc '-ncache' VNC client-side pixel caching feature yet?
+
+The scheme stores pixel data offscreen on the VNC viewer side for faster
+retrieval.  It should work with any VNC viewer.  Try it by running:
+
+    x11vnc -ncache 10 ...
+
+One can also add -ncache_cr for smooth 'copyrect' window motion.
+More info: http://www.karlrunge.com/x11vnc/faq.html#faq-client-caching
+
+^Ccaught signal: 2
+
+opac@raspberrypi:~ $ 21/10/2025 20:40:39 deleted 60 tile_row polling images.
+
+
