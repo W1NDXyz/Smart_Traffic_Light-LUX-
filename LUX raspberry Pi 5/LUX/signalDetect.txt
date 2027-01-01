@@ -1,0 +1,78 @@
+' VBScript: Signal Trigger (Hysteresis) using OBJECT_COUNT
+' Place this first in pipeline (before classification counting)
+
+' === Flask endpoints ===
+url_set = "http://10.88.67.154:5000/set"
+url_release = "http://10.88.67.154:5000/release"
+
+' === RoboRealm variable ===
+objCountVar = "OBJECT_COUNT"
+
+' === Hysteresis parameters ===
+detectThreshold = 1      ' Number of detected objects considered "present"
+hysteresisUp = 3         ' Consecutive frames required to confirm detection
+hysteresisDown = 3       ' Consecutive frames required to confirm absence
+
+' === Read object count ===
+objCount = GetVariable(objCountVar)
+If IsEmpty(objCount) Or Not IsNumeric(objCount) Then objCount = 0
+objCount = CInt(objCount)
+
+' === Persistent state tracking ===
+stableUp = GetVariable("SIG_STABLE_UP")
+stableDown = GetVariable("SIG_STABLE_DOWN")
+prevState = GetVariable("SIG_LAST_STATE")
+If IsEmpty(stableUp) Then stableUp = 0
+If IsEmpty(stableDown) Then stableDown = 0
+If IsEmpty(prevState) Then prevState = "none"
+
+' === Update hysteresis ===
+If objCount >= detectThreshold Then
+    stableUp = stableUp + 1
+    stableDown = 0
+Else
+    stableDown = stableDown + 1
+    stableUp = 0
+End If
+
+' === Determine current state ===
+If stableUp >= hysteresisUp Then
+    curState = "detected"
+ElseIf stableDown >= hysteresisDown Then
+    curState = "not"
+Else
+    curState = prevState
+End If
+
+' === Act only on state change ===
+If curState <> prevState Then
+    On Error Resume Next
+    Set http = CreateObject("MSXML2.XMLHTTP")
+
+    If curState = "detected" Then
+        json = "{""color"":""green"",""mode"":""force"",""duration"":5}"
+        http.open "POST", url_set, False
+        http.setRequestHeader "Content-Type", "application/json"
+        http.send json
+        Write "Signal: DETECTED /set sent: " & json
+        SetVariable "SIG_LAST_ACTION", "set"
+
+    ElseIf curState = "not" Then
+        http.open "POST", url_release, False
+        http.setRequestHeader "Content-Type", "application/json"
+        http.send "{}"
+        Write "Signal: CLEARED /release sent"
+        SetVariable "SIG_LAST_ACTION", "release"
+    End If
+
+    If Err.Number <> 0 Then
+        Write "HTTP error " & Err.Number & ": " & Err.Description
+        Err.Clear
+    End If
+    On Error GoTo 0
+End If
+
+' === Save updated state ===
+SetVariable "SIG_STABLE_UP", stableUp
+SetVariable "SIG_STABLE_DOWN", stableDown
+SetVariable "SIG_LAST_STATE", curState

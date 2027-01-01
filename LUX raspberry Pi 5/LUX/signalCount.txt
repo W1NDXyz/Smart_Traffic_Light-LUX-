@@ -1,0 +1,86 @@
+' === VBScript: Count + Send Signal to Flask (one count per appearance) ===
+url = "http://10.88.67.154:5000/count"
+
+' === Read object name (numeric ID) ===
+objName = GetVariable("OBJECT_NAME")
+
+' === Get previous detection ===
+lastObj = GetVariable("LAST_OBJECT")
+If IsEmpty(lastObj) Then lastObj = 0
+
+' === Initialize counts for this frame ===
+ambCount = 0
+bomCount = 0
+polCount = 0
+
+If IsEmpty(objName) Then
+    ' Nothing detected ? reset last object
+    SetVariable "LAST_OBJECT", 0
+    Write "No object detected."
+Else
+    ' === Convert to number (if needed) ===
+    objVal = CInt(objName)
+
+    ' === Only count if object changed (new appearance) ===
+    If objVal <> lastObj Then
+        If objVal >= 1 And objVal <= 30 Then
+            ambCount = 1
+            Write "New ambulance detected!"
+        ElseIf objVal >= 31 And objVal <= 40 Then
+            bomCount = 1
+            Write "New bomba detected!"
+        ElseIf objVal >= 41 And objVal <= 55 Then
+            polCount = 1
+            Write "New police detected!"
+        End If
+
+        ' Update last seen object
+        SetVariable "LAST_OBJECT", objVal
+    Else
+        Write "Same object, no new count."
+    End If
+End If
+
+' === Send to Flask only if any new count ===
+SetVariable "AMBULANCE_COUNT", ambCount 
+SetVariable "BOMBA_COUNT", bomCount 
+SetVariable "POLICE_COUNT", polCount 
+
+If (ambCount > 0) Or (bomCount > 0) Or (polCount > 0) Then
+    On Error Resume Next
+    Set http = CreateObject("MSXML2.XMLHTTP")
+
+    json = "{"
+    first = True
+    If ambCount > 0 Then
+        json = json & """AMBULANCE_COUNT"":" & ambCount
+        first = False
+    End If
+    If bomCount > 0 Then
+        If Not first Then json = json & ","
+        json = json & """BOMBA_COUNT"":" & bomCount
+        first = False
+    End If
+    If polCount > 0 Then
+        If Not first Then json = json & ","
+        json = json & """POLICE_COUNT"":" & polCount
+    End If
+    json = json & "}"
+
+    http.open "POST", url, False
+    http.setRequestHeader "Content-Type", "application/json"
+    http.send json
+
+    If Err.Number = 0 Then
+        Write "Signal sent: " & json
+    Else
+        Write "HTTP Error " & Err.Number & ": " & Err.Description
+        Err.Clear
+    End If
+    On Error GoTo 0
+Else
+    Write "No new signal sent."
+End If
+
+' === Log detected counts === 
+Write "Detected -> Amb:" & ambCount & " Bom:" & bomCount & " Pol:" & polCount

@@ -1,0 +1,3162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Traffic Light System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ===========================
+           Smart Traffic Dashboard — PRO 
+        ============================ */
+
+        :root {
+            --glow: rgba(0, 255, 128, 0.16);
+            --panel: rgba(10, 10, 10, 0.7);
+            --accent: #00ff80;
+            --accent-2: #00b3ff;
+            --muted: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at 10% 10%, rgba(0, 255, 128, 0.03), transparent 12%),
+                        radial-gradient(circle at 90% 90%, rgba(51, 153, 255, 0.03), transparent 12%),
+                        linear-gradient(180deg, #030303 0%, #000 100%);
+            color: #eaffea;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Container */
+        .container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 40px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 30px var(--glow);
+            margin: 20px auto;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            width: 95%;
+            max-width: 1400px;
+        }
+
+        /* Scrolled header style */
+        header.scrolled {
+            padding: 12px 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+            background: rgba(10, 10, 10, 0.85);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-btn {
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--accent);
+            padding: 8px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            background: rgba(0, 255, 128, 0.1);
+            transform: scale(1.05);
+        }
+
+        .title {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .title:hover {
+            transform: translateY(-2px);
+        }
+
+        .title h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent);
+            font-size: 1.45rem;
+            text-shadow: 0 0 10px rgba(0, 255, 128, 0.15);
+            letter-spacing: 1.2px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        /* Navigation Menu */
+        .nav-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+        }
+
+        .nav-overlay.active {
+            display: block;
+        }
+
+        .vertical-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            border-right: 1px solid var(--glass-border);
+            padding: 80px 0 20px 0;
+            z-index: 1001;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .vertical-nav.active {
+            transform: translateX(0);
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            margin: 8px 20px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 20px;
+            color: var(--muted);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 255, 128, 0.1);
+            color: var(--accent);
+            transform: translateX(10px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(0, 255, 128, 0.2), transparent);
+            color: var(--accent);
+            border-left: 3px solid var(--accent);
+        }
+
+        .nav-link i {
+            font-size: 1.3rem;
+            width: 25px;
+            text-align: center;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .status {
+            background: #0b0b0b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: inline-block;
+            color: #000;
+            background: var(--accent);
+            box-shadow: 0 6px 18px rgba(0, 255, 128, 0.12);
+        }
+
+        .manual-switch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .manual-switch input {
+            display: none;
+        }
+
+        .manual-switch .slider {
+            width: 50px;
+            height: 26px;
+            border-radius: 26px;
+            display: inline-block;
+            position: relative;
+            background: #222;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 255, 128, 0.04) inset;
+        }
+
+        .manual-switch .slider::after {
+            content: "";
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.25s ease;
+        }
+
+        .manual-switch input:checked + .slider {
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        }
+
+        .manual-switch input:checked + .slider::after {
+            transform: translateX(24px);
+        }
+
+        .manual-switch .label-text {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-left: 6px;
+        }
+
+        /* Main Content Sections */
+        .main-section {
+            min-height: 100vh;
+            padding: 30px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Date and Time Header */
+        .datetime-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.005));
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6), 0 0 30px var(--glow);
+            margin: 20px 0;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .date-display, .time-display {
+            color: var(--accent);
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 255, 128, 0.12);
+        }
+
+        /* KPI Cards */
+        .kpi-section {
+            margin-top: 18px;
+        }
+
+        .kpi-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .kpi-card {
+            flex: 1 1 calc(33.333% - 16px);
+            min-width: 220px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            padding: 20px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.005));
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6), 0 0 30px var(--glow);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(0, 255, 128, 0.18);
+        }
+
+        .kpi-icon {
+            font-size: 1.8rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            border-radius: 10px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 255, 128, 0.06);
+            flex-shrink: 0;
+        }
+
+        .kpi-content {
+            flex: 1;
+        }
+
+        .kpi-title {
+            color: #bfffd4;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            color: var(--accent);
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 255, 128, 0.12);
+            margin-bottom: 8px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .kpi-sub {
+            color: var(--muted);
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        /* Charts */
+        .chart-row {
+            display: flex;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .chart-panel {
+            flex: 2 1 650px;
+            min-width: 320px;
+            background: var(--panel);
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-panel.mini {
+            flex: 1 1 300px;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .panel-head h3 {
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 280px !important;
+            display: block;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.01), transparent 70%);
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(0,255,128,0.08);
+            padding: 10px;
+        }
+
+        /* Traffic Control Section */
+        .control-section {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            margin: 30px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .section-title:hover {
+            transform: translateY(-3px);
+        }
+
+        .section-title h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent);
+            font-size: 2.2rem;
+            text-shadow: 0 0 15px rgba(0, 255, 128, 0.2);
+            margin-bottom: 8px;
+        }
+
+        .section-title .subtitle {
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+
+        .control-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .control-head h3 {
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .mode-info {
+            color: var(--muted);
+            font-size: 0.95rem;
+            padding: 8px 16px;
+            border-radius: 10px;
+            background: rgba(0, 255, 128, 0.1);
+            border: 1px solid rgba(0, 255, 128, 0.3);
+        }
+
+        .mode-info.manual {
+            background: rgba(0, 179, 255, 0.1);
+            border: 1px solid rgba(0, 179, 255, 0.3);
+        }
+
+        /* Traffic Grid */
+        .traffic-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .traffic-direction {
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .traffic-direction:hover {
+            transform: translateY(-8px);
+        }
+
+        .traffic-direction.manual-enabled {
+            cursor: pointer;
+        }
+
+        .direction-name {
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .traffic-light {
+            width: 100px;
+            height: 250px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            padding: 20px 0;
+            border: 3px solid #333;
+            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .traffic-direction.active-direction .traffic-light {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px var(--glow);
+        }
+
+        .light {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: #2d3436;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .light::after {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            right: 10%;
+            bottom: 10%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            filter: blur(5px);
+        }
+
+        .light.active.red {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            box-shadow: 0 0 25px #e74c3c;
+        }
+
+        .light.active.yellow {
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            box-shadow: 0 0 25px #f39c12;
+        }
+
+        .light.active.green {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            box-shadow: 0 0 25px #2ecc71;
+        }
+
+        /* Control Buttons - Centered All Red Only */
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .control-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .red-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ff3b3b);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .red-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 107, 107, 0.6);
+        }
+
+        /* Emergency Log Section */
+        .emergency-log-section {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            margin: 30px 0;
+            min-height: 70vh;
+        }
+
+        .log-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .log-head h3 {
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .log-counter {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .emergency-log {
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .log-table th {
+            text-align: left;
+            padding: 12px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .log-table td {
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.85rem;
+        }
+
+        .log-table tr:hover {
+            background: rgba(0, 255, 128, 0.05);
+        }
+
+        .vehicle-type {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .vehicle-type.ambulance {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .vehicle-type.police {
+            background: rgba(52, 152, 219, 0.2);
+            color: #3498db;
+        }
+
+        .vehicle-type.fire {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        .empty-log {
+            text-align: center;
+            color: var(--muted);
+            padding: 50px 20px;
+            font-style: italic;
+            font-size: 1rem;
+        }
+
+        /* Results Section */
+        .results-section {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            margin: 30px 0;
+            min-height: 70vh;
+        }
+
+        .results-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-head h3 {
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .chart-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .chart-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .chart-container::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        .stats-panel {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 180px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.005));
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: var(--accent);
+            font-size: 1.6rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .comparison-panel {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.005));
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .comparison-panel h4 {
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .comparison-text {
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .drilldown-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .drilldown-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--muted);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .drilldown-btn:hover {
+            background: rgba(0, 255, 128, 0.1);
+            color: var(--accent);
+        }
+
+        .drilldown-btn.active {
+            background: rgba(0, 255, 128, 0.2);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* About Section Styles */
+        .about-section {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            margin: 30px 0;
+        }
+
+        .about-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .about-card {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.005));
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 255, 128, 0.1);
+        }
+
+        .about-icon {
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(0, 255, 128, 0.1), rgba(0, 179, 255, 0.1));
+            border-radius: 12px;
+            flex-shrink: 0;
+            color: var(--accent);
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-text h3 {
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .about-text p {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .about-text ul {
+            color: var(--muted);
+            margin-left: 20px;
+            line-height: 1.6;
+        }
+
+        .about-text li {
+            margin-bottom: 5px;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .spec-label {
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .spec-value {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .achievements {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .achievement {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0, 255, 128, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 128, 0.1);
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .achievement-value {
+            display: block;
+            color: var(--accent);
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .achievement-label {
+            display: block;
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent);
+            border-top: 1px solid var(--glass-border);
+            padding: 20px 0;
+            margin-top: 40px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .footer-content {
+            width: 92%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Popup Notification */
+        .popup {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, rgba(0,255,128,0.15), rgba(0,179,255,0.15));
+            border: 1px solid rgba(255,255,255,0.06);
+            backdrop-filter: blur(6px);
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: #eaffea;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            box-shadow: 0 0 25px rgba(0,255,128,0.25), inset 0 0 20px rgba(0,255,128,0.05);
+            z-index: 9999;
+            animation: slideDownGlow 0.5s ease-out, fadeOutPopup 0.5s ease-in 4s forwards;
+        }
+
+        .popup.hidden {
+            display: none;
+        }
+
+        @keyframes slideDownGlow {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px);
+                box-shadow: 0 0 0 rgba(0,255,128,0);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+                box-shadow: 0 0 25px rgba(0,255,128,0.25);
+            }
+        }
+
+        @keyframes fadeOutPopup {
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+                pointer-events: none;
+            }
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d4d, #ff7b00);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            box-shadow: 0 0 20px rgba(255,80,80,0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(255,80,80,0.6);
+        }
+
+        /* Connection Status */
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .connection-status.connected {
+            background: rgba(0, 255, 128, 0.1);
+            color: var(--accent);
+        }
+
+        .connection-status.disconnected {
+            background: rgba(255, 107, 107, 0.1);
+            color: #ff6b6b;
+        }
+
+        .connection-status.connecting {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+
+        .connection-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .connection-status.connected .connection-dot {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .connection-status.disconnected .connection-dot {
+            background: #ff6b6b;
+        }
+
+        .connection-status.connecting .connection-dot {
+            background: #ffc107;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 960px) {
+            .kpi-card {
+                flex: 1 1 calc(50% - 16px);
+            }
+            .chart-row {
+                flex-direction: column;
+            }
+            .traffic-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .kpi-card {
+                flex: 1 1 100%;
+            }
+            .traffic-grid {
+                grid-template-columns: 1fr;
+            }
+            .datetime-header {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .controls {
+                justify-content: center;
+            }
+            .vertical-nav {
+                width: 100%;
+            }
+            .stats-panel {
+                flex-direction: column;
+            }
+            .stat-card {
+                min-width: 100%;
+            }
+            .about-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .about-icon {
+                align-self: center;
+            }
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+            .achievements {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Overlay -->
+    <div class="nav-overlay" id="navOverlay"></div>
+
+    <!-- Vertical Navigation -->
+    <nav class="vertical-nav" id="verticalNav">
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#home" class="nav-link active" onclick="closeNav()">
+                    <i class="fas fa-home"></i>
+                    <span>HOME</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#traffic-control" class="nav-link" onclick="closeNav()">
+                    <i class="fas fa-traffic-light"></i>
+                    <span>TRAFFIC CONTROL</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#emergency-log" class="nav-link" onclick="closeNav()">
+                    <i class="fas fa-list-alt"></i>
+                    <span>EMERGENCY LOG</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#results" class="nav-link" onclick="closeNav()">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>RESULTS</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#about" class="nav-link" onclick="closeNav()">
+                    <i class="fas fa-info-circle"></i>
+                    <span>ABOUT</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Header -->
+    <header id="mainHeader">
+        <div class="header-left">
+            <button class="menu-btn" onclick="toggleNav()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="title" onclick="goToHome()">
+                <h1>SMART TRAFFIC LIGHT SYSTEM</h1>
+                <div class="subtitle">Emergency Vehicle Detection & Control</div>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="status">ONLINE</div>
+            <div class="connection-status connecting" id="connectionStatus">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Connecting...</span>
+            </div>
+            <div class="manual-switch">
+                <span class="label-text">AUTO</span>
+                <label>
+                    <input type="checkbox" id="modeToggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="label-text">MANUAL</span>
+            </div>
+            <button class="logout-btn">LOGOUT</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- SECTION 1: HOME -->
+        <section id="home" class="main-section">
+            <!-- Date and Time -->
+            <div class="datetime-header">
+                <div class="date-display" id="currentDate">Monday, November 10, 2025</div>
+                <div class="time-display" id="currentTime">7:46:16 PM</div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-section">
+                <div class="kpi-row">
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🚨</div>
+                        <div class="kpi-content">
+                            <div class="kpi-title">EMERGENCY VEHICLES</div>
+                            <div class="kpi-value" id="emergencyCount">0</div>
+                            <div class="kpi-sub" id="detectionSince">Detected since --:--:-- --</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">⏱️</div>
+                        <div class="kpi-content">
+                            <div class="kpi-title">LAST DETECTION</div>
+                            <div class="kpi-value" id="lastDetectionTime">--:--:-- --</div>
+                            <div class="kpi-sub">Local time</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🌦️</div>
+                        <div class="kpi-content">
+                            <div class="kpi-title">WEATHER</div>
+                            <div class="kpi-value" id="weatherTemp">--°C</div>
+                            <div class="kpi-sub" id="weatherDesc">--% • --</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="chart-row">
+                <div class="chart-panel">
+                    <div class="panel-head">
+                        <h3><i class="fas fa-chart-line"></i> VEHICLE DETECTIONS OVER TIME</h3>
+                        <div class="small-note">Last 24 hours</div>
+                    </div>
+                    <canvas id="lineChart"></canvas>
+                </div>
+                <div class="chart-panel mini">
+                    <div class="panel-head">
+                        <h3><i class="fas fa-chart-pie"></i> TODAY'S VEHICLES</h3>
+                        <div class="small-note">Distribution</div>
+                    </div>
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TRAFFIC CONTROL SYSTEM -->
+        <section id="traffic-control" class="main-section">
+            <div class="section-title" onclick="goToHome()">
+                <h2>TRAFFIC CONTROL SYSTEM</h2>
+                <div class="subtitle">Manual Control & Emergency Monitoring</div>
+            </div>
+
+            <div class="control-section">
+                <div class="control-head">
+                    <h3><i class="fas fa-traffic-light"></i> TRAFFIC LIGHT CONTROL</h3>
+                    <div id="modeInfo" class="mode-info">
+                        <i class="fas fa-robot"></i> AUTO MODE: System controlling traffic lights
+                    </div>
+                </div>
+
+                <div class="traffic-grid">
+                    <div class="traffic-direction" onclick="setManualDirection('south')">
+                        <div class="direction-name">SOUTH</div>
+                        <div class="traffic-light" id="south-light">
+                            <div class="light red active"></div>
+                            <div class="light yellow"></div>
+                            <div class="light green"></div>
+                        </div>
+                    </div>
+                    <div class="traffic-direction" onclick="setManualDirection('west')">
+                        <div class="direction-name">WEST</div>
+                        <div class="traffic-light" id="west-light">
+                            <div class="light red"></div>
+                            <div class="light yellow"></div>
+                            <div class="light green active"></div>
+                        </div>
+                    </div>
+                    <div class="traffic-direction" onclick="setManualDirection('north')">
+                        <div class="direction-name">NORTH</div>
+                        <div class="traffic-light" id="north-light">
+                            <div class="light red active"></div>
+                            <div class="light yellow"></div>
+                            <div class="light green"></div>
+                        </div>
+                    </div>
+                    <div class="traffic-direction" onclick="setManualDirection('east')">
+                        <div class="direction-name">EAST</div>
+                        <div class="traffic-light" id="east-light">
+                            <div class="light red"></div>
+                            <div class="light yellow active"></div>
+                            <div class="light green"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="control-buttons">
+                    <button class="control-btn red-btn" onclick="triggerSystemHalt()">
+                        <i class="fas fa-stop"></i> ALL RED - SYSTEM HALT
+                    </button>
+                    <button class="control-btn" style="background: linear-gradient(135deg, #4CAF50, #2E7D32); color: white; box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);" onclick="releaseControl()">
+                        <i class="fas fa-play"></i> RELEASE CONTROL
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: EMERGENCY LOG -->
+        <section id="emergency-log" class="main-section">
+            <div class="section-title" onclick="goToHome()">
+                <h2>EMERGENCY LOG</h2>
+                <div class="subtitle">Recent Emergency Vehicle Detections</div>
+            </div>
+
+            <div class="emergency-log-section">
+                <div class="log-head">
+                    <h3><i class="fas fa-list-alt"></i> EMERGENCY DETECTION LOG</h3>
+                    <div class="log-counter" id="logCounter">0/5</div>
+                </div>
+                <div class="emergency-log">
+                    <table class="log-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="emergencyLogBody">
+                            <!-- Log entries will be added here -->
+                        </tbody>
+                    </table>
+                    <div id="emptyLogMessage" class="empty-log">
+                        No emergency vehicles detected yet
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: RESULTS -->
+        <section id="results" class="main-section">
+            <div class="section-title" onclick="goToHome()">
+                <h2>ANALYTICS & RESULTS</h2>
+                <div class="subtitle">Emergency Vehicle Detection Statistics</div>
+            </div>
+
+            <div class="results-section">
+                <div class="results-head">
+                    <h3><i class="fas fa-chart-bar"></i> EMERGENCY VEHICLE STATISTICS</h3>
+                    <div class="drilldown-controls" id="drilldownControls">
+                        <!-- Drilldown controls will be added here -->
+                    </div>
+                </div>
+
+                <div class="stats-panel" id="statsPanel">
+                    <!-- Stats cards will be added here -->
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="resultsChart"></canvas>
+                </div>
+
+                <div class="comparison-panel" id="comparisonPanel">
+                    <!-- Comparison text will be added here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: ABOUT -->
+        <section id="about" class="main-section">
+            <div class="section-title" onclick="goToHome()">
+                <h2>ABOUT THE SYSTEM</h2>
+                <div class="subtitle">Intelligent Traffic Management Solution</div>
+            </div>
+
+            <div class="about-section">
+                <div class="about-content">
+                    <div class="about-card">
+                        <div class="about-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="about-text">
+                            <h3>System Overview</h3>
+                            <p>The Smart Traffic Light System is an advanced AI-powered solution designed to optimize urban traffic flow while prioritizing emergency vehicle response times. Our system uses real-time data analysis and machine learning algorithms to dynamically adjust traffic signals, reducing congestion and saving lives.</p>
+                        </div>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-icon">
+                            <i class="fas fa-ambulance"></i>
+                        </div>
+                        <div class="about-text">
+                            <h3>Emergency Vehicle Priority</h3>
+                            <p>Our proprietary detection system identifies approaching emergency vehicles (ambulances, police cars, fire trucks) and automatically creates green pathways to ensure they reach their destinations up to 40% faster than conventional systems.</p>
+                        </div>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="about-text">
+                            <h3>Key Features</h3>
+                            <ul>
+                                <li>Real-time emergency vehicle detection and tracking</li>
+                                <li>Adaptive traffic light sequencing</li>
+                                <li>Comprehensive analytics and reporting</li>
+                                <li>Manual override capabilities for traffic control</li>
+                                <li>Multi-year data storage and trend analysis</li>
+                                <li>Weather-adaptive operation modes</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="about-text">
+                            <h3>Safety & Reliability</h3>
+                            <p>Built with multiple redundancy systems and fail-safe mechanisms. Our system maintains 99.98% uptime and includes automatic backup protocols to ensure continuous operation even during system maintenance or unexpected outages.</p>
+                        </div>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="about-text">
+                            <h3>Technical Specifications</h3>
+                            <div class="specs-grid">
+                                <div class="spec-item">
+                                    <span class="spec-label">Detection Range:</span>
+                                    <span class="spec-value">Up to 500 meters</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Response Time:</span>
+                                    <span class="spec-value">&lt; 2 seconds</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Accuracy:</span>
+                                    <span class="spec-value">98.5%</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Data Retention:</span>
+                                    <span class="spec-value">3+ years</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Supported Vehicles:</span>
+                                    <span class="spec-value">Ambulance, Police, Fire</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Integration:</span>
+                                    <span class="spec-value">API & IoT Ready</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="about-text">
+                            <h3>Impact & Achievements</h3>
+                            <p>Since deployment, our system has helped reduce emergency response times by an average of 35%, decreased traffic congestion by 22%, and contributed to a 15% reduction in traffic-related incidents in implemented areas.</p>
+                            <div class="achievements">
+                                <div class="achievement">
+                                    <span class="achievement-value">35%</span>
+                                    <span class="achievement-label">Faster Emergency Response</span>
+                                </div>
+                                <div class="achievement">
+                                    <span class="achievement-value">22%</span>
+                                    <span class="achievement-label">Less Traffic Congestion</span>
+                                </div>
+                                <div class="achievement">
+                                    <span class="achievement-value">15%</span>
+                                    <span class="achievement-label">Fewer Incidents</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 Smart Traffic Light System with Emergency Vehicle Detection -- LUX</p>
+        </div>
+    </footer>
+
+    <!-- Popup Notification -->
+    <div id="notification" class="popup hidden"></div>
+
+    <script>
+        // System state
+        let isManualMode = false;
+        let currentGreenDirection = 'south';
+        let autoModeInterval;
+        let emergencyLog = [];
+        let logIdCounter = 1;
+        const MAX_LOG_ENTRIES = 5; // Changed to 5 as requested
+
+        // Raspberry Pi connection
+        const RASPBERRY_PI_IP = '10.88.67.154';
+        const RASPBERRY_PI_PORT = '5000';
+        let connectionStatus = 'connecting';
+        let reconnectAttempts = 0;
+        const MAX_RECONNECT_ATTEMPTS = 5;
+
+        // Emergency vehicles tracking
+        let emergencyVehicles = {
+            ambulance: 0,
+            police: 0,
+            fireTruck: 0,
+            total: 0,
+            firstDetection: null,
+            lastDetection: null
+        };
+
+        // Data structures for charts
+        let hourlyData = {
+            ambulance: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            police: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            fireTruck: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        };
+        
+        let dailyTotals = {
+            ambulance: 0,
+            police: 0,
+            fireTruck: 0
+        };
+
+         // Generate logically consistent data based on REAL current date
+        function generateLogicalData() {
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth(); // 0-indexed (0=Jan, 11=Dec)
+            const currentDay = currentDate.getDate(); // Actual current day
+            
+            const data = {
+                years: {}
+            };
+
+            // Generate years data (current year and next 2 years)
+            for (let year = currentYear; year <= currentYear + 2; year++) {
+                const isCurrentYear = year === currentYear;
+                const isFutureYear = year > currentYear;
+                
+                // Generate realistic totals for current year, zero for future years
+                const yearAmbulance = isFutureYear ? 0 : Math.floor(Math.random() * 50) + 20;
+                const yearPolice = isFutureYear ? 0 : Math.floor(Math.random() * 30) + 10;
+                const yearFireTruck = isFutureYear ? 0 : Math.floor(Math.random() * 20) + 5;
+                
+                data.years[year] = {
+                    ambulance: yearAmbulance,
+                    police: yearPolice,
+                    fireTruck: yearFireTruck,
+                    months: {}
+                };
+
+                // Generate months data
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                
+                // Distribute year totals across months
+                let remainingAmbulance = yearAmbulance;
+                let remainingPolice = yearPolice;
+                let remainingFireTruck = yearFireTruck;
+                
+                for (let month = 0; month < 12; month++) {
+                    const monthName = monthNames[month];
+                    const isCurrentMonth = isCurrentYear && month === currentMonth;
+                    const isPastMonth = isCurrentYear && month < currentMonth;
+                    const isFutureMonth = isCurrentYear && month > currentMonth || isFutureYear;
+                    
+                    if (isFutureMonth) {
+                        // Future months have zero data
+                        data.years[year].months[monthName] = {
+                            ambulance: 0,
+                            police: 0,
+                            fireTruck: 0,
+                            weeks: {}
+                        };
+                        continue;
+                    }
+                    
+                    // Calculate month totals (distribute year totals)
+                    const isLastMonth = month === 11 || (isCurrentYear && month === currentMonth);
+                    const monthAmbulance = isLastMonth ? remainingAmbulance : Math.floor(Math.random() * Math.max(1, remainingAmbulance / 3)) + 1;
+                    const monthPolice = isLastMonth ? remainingPolice : Math.floor(Math.random() * Math.max(1, remainingPolice / 3)) + 1;
+                    const monthFireTruck = isLastMonth ? remainingFireTruck : Math.floor(Math.random() * Math.max(1, remainingFireTruck / 3)) + 1;
+                    
+                    // Ensure we don't go negative
+                    remainingAmbulance = Math.max(0, remainingAmbulance - monthAmbulance);
+                    remainingPolice = Math.max(0, remainingPolice - monthPolice);
+                    remainingFireTruck = Math.max(0, remainingFireTruck - monthFireTruck);
+                    
+                    data.years[year].months[monthName] = {
+                        ambulance: monthAmbulance,
+                        police: monthPolice,
+                        fireTruck: monthFireTruck,
+                        weeks: {}
+                    };
+
+                    // Calculate days in month
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+                    
+                    // Distribute month totals across weeks
+                    let remainingWeekAmbulance = monthAmbulance;
+                    let remainingWeekPolice = monthPolice;
+                    let remainingWeekFireTruck = monthFireTruck;
+                    
+                    // Generate weeks data (4 weeks as requested)
+                    for (let week = 1; week <= 4; week++) {
+                        const weekKey = `Week ${week}`;
+                        const startDay = (week - 1) * 7 + 1;
+                        const endDay = Math.min(startDay + 6, daysInMonth);
+                        const isLastWeek = week === 4;
+                        
+                        // For current month, only weeks up to current week have data
+                        if (isCurrentMonth && week > Math.ceil(currentDay / 7)) {
+                            // Future weeks have zero data
+                            data.years[year].months[monthName].weeks[weekKey] = {
+                                ambulance: 0,
+                                police: 0,
+                                fireTruck: 0,
+                                days: {}
+                            };
+                            
+                            // Generate zero data for all days in these weeks
+                            for (let day = startDay; day <= endDay; day++) {
+                                const dayKey = `Day ${day}`;
+                                data.years[year].months[monthName].weeks[weekKey].days[dayKey] = {
+                                    ambulance: 0,
+                                    police: 0,
+                                    fireTruck: 0,
+                                    shifts: {
+                                        'Day Shift (7am-7pm)': { ambulance: 0, police: 0, fireTruck: 0 },
+                                        'Night Shift (7pm-7am)': { ambulance: 0, police: 0, fireTruck: 0 }
+                                    }
+                                };
+                            }
+                            continue;
+                        }
+                        
+                        // Calculate week totals
+                        const weekAmbulance = isLastWeek ? remainingWeekAmbulance : Math.floor(Math.random() * Math.max(1, remainingWeekAmbulance / 2)) + 1;
+                        const weekPolice = isLastWeek ? remainingWeekPolice : Math.floor(Math.random() * Math.max(1, remainingWeekPolice / 2)) + 1;
+                        const weekFireTruck = isLastWeek ? remainingWeekFireTruck : Math.floor(Math.random() * Math.max(1, remainingWeekFireTruck / 2)) + 1;
+                        
+                        // Ensure we don't go negative
+                        remainingWeekAmbulance = Math.max(0, remainingWeekAmbulance - weekAmbulance);
+                        remainingWeekPolice = Math.max(0, remainingWeekPolice - weekPolice);
+                        remainingWeekFireTruck = Math.max(0, remainingWeekFireTruck - weekFireTruck);
+                        
+                        data.years[year].months[monthName].weeks[weekKey] = {
+                            ambulance: weekAmbulance,
+                            police: weekPolice,
+                            fireTruck: weekFireTruck,
+                            days: {}
+                        };
+
+                        // Distribute week totals across days
+                        let remainingDayAmbulance = weekAmbulance;
+                        let remainingDayPolice = weekPolice;
+                        let remainingDayFireTruck = weekFireTruck;
+                        
+                        // Generate days data
+                        for (let day = startDay; day <= endDay; day++) {
+                            const dayKey = `Day ${day}`;
+                            const isLastDay = day === endDay;
+                            
+                            // For current month:
+                            if (isCurrentMonth) {
+                                // Only days up to current day have data, future days have zero
+                                if (day <= currentDay) {
+                                    // Current and past days: Calculate day totals
+                                    const dayAmbulance = isLastDay ? remainingDayAmbulance : Math.floor(Math.random() * Math.max(1, remainingDayAmbulance / 2)) + (remainingDayAmbulance > 0 ? 1 : 0);
+                                    const dayPolice = isLastDay ? remainingDayPolice : Math.floor(Math.random() * Math.max(1, remainingDayPolice / 2)) + (remainingDayPolice > 0 ? 1 : 0);
+                                    const dayFireTruck = isLastDay ? remainingDayFireTruck : Math.floor(Math.random() * Math.max(1, remainingDayFireTruck / 2)) + (remainingDayFireTruck > 0 ? 1 : 0);
+                                    
+                                    // Ensure we don't go negative
+                                    remainingDayAmbulance = Math.max(0, remainingDayAmbulance - dayAmbulance);
+                                    remainingDayPolice = Math.max(0, remainingDayPolice - dayPolice);
+                                    remainingDayFireTruck = Math.max(0, remainingDayFireTruck - dayFireTruck);
+                                    
+                                    // Distribute day totals across shifts (70% day shift, 30% night shift)
+                                    const dayShiftAmbulance = Math.floor(dayAmbulance * 0.7);
+                                    const dayShiftPolice = Math.floor(dayPolice * 0.7);
+                                    const dayShiftFireTruck = Math.floor(dayFireTruck * 0.7);
+                                    
+                                    const nightShiftAmbulance = dayAmbulance - dayShiftAmbulance;
+                                    const nightShiftPolice = dayPolice - dayShiftPolice;
+                                    const nightShiftFireTruck = dayFireTruck - dayShiftFireTruck;
+                                    
+                                    data.years[year].months[monthName].weeks[weekKey].days[dayKey] = {
+                                        ambulance: dayAmbulance,
+                                        police: dayPolice,
+                                        fireTruck: dayFireTruck,
+                                        shifts: {
+                                            'Day Shift (7am-7pm)': {
+                                                ambulance: dayShiftAmbulance,
+                                                police: dayShiftPolice,
+                                                fireTruck: dayShiftFireTruck
+                                            },
+                                            'Night Shift (7pm-7am)': {
+                                                ambulance: nightShiftAmbulance,
+                                                police: nightShiftPolice,
+                                                fireTruck: nightShiftFireTruck
+                                            }
+                                        }
+                                    };
+                                } else {
+                                    // Future days: Zero data
+                                    data.years[year].months[monthName].weeks[weekKey].days[dayKey] = {
+                                        ambulance: 0,
+                                        police: 0,
+                                        fireTruck: 0,
+                                        shifts: {
+                                            'Day Shift (7am-7pm)': { ambulance: 0, police: 0, fireTruck: 0 },
+                                            'Night Shift (7pm-7am)': { ambulance: 0, police: 0, fireTruck: 0 }
+                                        }
+                                    };
+                                }
+                            } else {
+                                // For past months, all days get data
+                                const dayAmbulance = isLastDay ? remainingDayAmbulance : Math.floor(Math.random() * Math.max(1, remainingDayAmbulance / 2)) + (remainingDayAmbulance > 0 ? 1 : 0);
+                                const dayPolice = isLastDay ? remainingDayPolice : Math.floor(Math.random() * Math.max(1, remainingDayPolice / 2)) + (remainingDayPolice > 0 ? 1 : 0);
+                                const dayFireTruck = isLastDay ? remainingDayFireTruck : Math.floor(Math.random() * Math.max(1, remainingDayFireTruck / 2)) + (remainingDayFireTruck > 0 ? 1 : 0);
+                                
+                                // Ensure we don't go negative
+                                remainingDayAmbulance = Math.max(0, remainingDayAmbulance - dayAmbulance);
+                                remainingDayPolice = Math.max(0, remainingDayPolice - dayPolice);
+                                remainingDayFireTruck = Math.max(0, remainingDayFireTruck - dayFireTruck);
+                                
+                                // Distribute day totals across shifts (70% day shift, 30% night shift)
+                                const dayShiftAmbulance = Math.floor(dayAmbulance * 0.7);
+                                const dayShiftPolice = Math.floor(dayPolice * 0.7);
+                                const dayShiftFireTruck = Math.floor(dayFireTruck * 0.7);
+                                
+                                const nightShiftAmbulance = dayAmbulance - dayShiftAmbulance;
+                                const nightShiftPolice = dayPolice - dayShiftPolice;
+                                const nightShiftFireTruck = dayFireTruck - dayShiftFireTruck;
+                                
+                                data.years[year].months[monthName].weeks[weekKey].days[dayKey] = {
+                                    ambulance: dayAmbulance,
+                                    police: dayPolice,
+                                    fireTruck: dayFireTruck,
+                                    shifts: {
+                                        'Day Shift (7am-7pm)': {
+                                            ambulance: dayShiftAmbulance,
+                                            police: dayShiftPolice,
+                                            fireTruck: dayShiftFireTruck
+                                        },
+                                        'Night Shift (7pm-7am)': {
+                                            ambulance: nightShiftAmbulance,
+                                            police: nightShiftPolice,
+                                            fireTruck: nightShiftFireTruck
+                                        }
+                                    }
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+            
+            return data;
+        }       
+        // Results data structure with logical consistency
+        const resultsData = generateLogicalData();
+
+        initializeTodaysData();
+        // Current drilldown level
+        let currentDrilldown = {
+            level: 'years',
+            data: resultsData.years,
+            selected: new Date().getFullYear().toString()
+        };
+
+// ===== RASPBERRY PI COMMUNICATION =====
+
+// Update connection status display
+function updateConnectionStatus(status) {
+    connectionStatus = status;
+    const statusElement = document.getElementById('connectionStatus');
+    const textElement = document.getElementById('connectionText');
+    
+    statusElement.className = `connection-status ${status}`;
+    
+    switch(status) {
+        case 'connected':
+            textElement.textContent = 'Connected';
+            break;
+        case 'disconnected':
+            textElement.textContent = 'Disconnected';
+            break;
+        case 'connecting':
+            textElement.textContent = 'Connecting...';
+            break;
+    }
+}
+
+
+// Enhanced connection check with detailed logging
+async function checkConnection() {
+    const baseURL = `http://${RASPBERRY_PI_IP}:${RASPBERRY_PI_PORT}`;
+    
+    console.log(`🔄 [DEBUG] Attempting to connect to: ${baseURL}/status`);
+    updateConnectionStatus('connecting');
+    
+    try {
+        // First, try a simple fetch to see if server responds
+        const response = await fetch(`${baseURL}/status`, {
+            method: 'GET',
+            mode: 'cors',
+            headers: {
+                'Accept': 'application/json',
+            }
+        });
+        
+        console.log(`✅ [DEBUG] Server responded with status: ${response.status}`);
+        
+        if (response.ok) {
+            const status = await response.json();
+            console.log('✅ [DEBUG] Connection successful:', status);
+            updateConnectionStatus('connected');
+            reconnectAttempts = 0;
+            return true;
+        } else {
+            console.log(`❌ [DEBUG] HTTP error: ${response.status}`);
+            updateConnectionStatus('disconnected');
+            return false;
+        }
+        
+    } catch (error) {
+        console.error('❌ [DEBUG] Connection failed completely:', error);
+        console.error('❌ [DEBUG] Error name:', error.name);
+        console.error('❌ [DEBUG] Error message:', error.message);
+        
+        updateConnectionStatus('disconnected');
+        return false;
+    }
+}
+
+// Test the connection immediately when page loads
+async function testConnectionOnLoad() {
+    console.log('🚀 [DEBUG] Page loaded, testing connection...');
+    await checkConnection();
+}
+// Improved send command function
+async function sendCommand(endpoint, data = {}) {
+    const baseURL = `http://${RASPBERRY_PI_IP}:${RASPBERRY_PI_PORT}`;
+    
+    try {
+        console.log(`Sending request to: ${baseURL}${endpoint}`, data);
+        
+        // Use AbortController for timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        
+        const response = await fetch(`${baseURL}${endpoint}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data),
+            signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        console.log('Command successful:', result);
+        updateConnectionStatus('connected');
+        reconnectAttempts = 0;
+        return result;
+        
+    } catch (error) {
+        console.error('Error sending command to Raspberry Pi:', error);
+        updateConnectionStatus('disconnected');
+        
+        // Attempt to reconnect
+        if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+            reconnectAttempts++;
+            console.log(`Reconnection attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS}`);
+            setTimeout(() => {
+                updateConnectionStatus('connecting');
+                checkConnection();
+            }, 3000);
+        } else {
+            console.error('Max reconnection attempts reached');
+            showNotification('Failed to connect to Raspberry Pi. Please check the server.');
+        }
+        
+        return { status: 'error', message: error.message };
+    }
+}
+
+// Get current status from Raspberry Pi
+async function getStatus() {
+    const baseURL = `http://${RASPBERRY_PI_IP}:${RASPBERRY_PI_PORT}`;
+    
+    try {
+        const response = await fetch(`${baseURL}/status`, {
+            method: 'GET',
+            signal: AbortSignal.timeout(5000)
+        });
+        
+        if (response.ok) {
+            const status = await response.json();
+            updateConnectionStatus('connected');
+            return status;
+        }
+    } catch (error) {
+        console.error('Error getting status:', error);
+    }
+    return null;
+}
+
+// Set traffic light direction on Raspberry Pi
+async function setTrafficLightDirection(direction, duration = 30) {
+    // Map direction to group index (0=south, 1=west, 2=north, 3=east)
+    const directionMap = {
+        'south': 0,
+        'west': 1,
+        'north': 2,
+        'east': 3
+    };
+    
+    const groupIndex = directionMap[direction];
+    
+    if (groupIndex === undefined) {
+        showNotification(`Error: Invalid direction ${direction}`);
+        return { status: 'error', message: 'Invalid direction' };
+    }
+    
+    console.log(`Setting traffic light direction to ${direction} (group ${groupIndex}), duration: ${duration}`);
+    
+    // Force the specific direction to green
+    const result = await sendCommand('/force-direction', {
+        direction: direction,
+        duration: duration
+    });
+    
+    if (result.status === 'ok') {
+        showNotification(`Traffic light set to ${direction.toUpperCase()} GREEN`);
+        // Update local display to match hardware
+        updateTrafficLightDisplay(direction);
+    } else {
+        showNotification(`Error: ${result.message || 'Failed to set traffic light direction'}`);
+    }
+    
+    return result;
+}
+
+// Set all red on Raspberry Pi
+async function setAllRed(duration = 10) {
+    console.log('Setting all traffic lights to RED');
+    
+    const result = await sendCommand('/force-all-red', {
+        duration: duration
+    });
+    
+    if (result.status === 'ok') {
+        showNotification('All traffic lights set to RED');
+        // Update local display
+        const directions = ['south', 'west', 'north', 'east'];
+        directions.forEach(dir => {
+            const lightElement = document.getElementById(`${dir}-light`);
+            const lights = lightElement.querySelectorAll('.light');
+            lights.forEach(l => l.classList.remove('active'));
+            lights[0].classList.add('active'); // Set to red
+            lightElement.parentElement.classList.remove('active-direction');
+        });
+    } else {
+        showNotification(`Error: ${result.message || 'Failed to set all red'}`);
+    }
+    
+    return result;
+}
+
+// Release forced control
+async function releaseControl() {
+    console.log('Releasing control...');
+    const result = await sendCommand('/release');
+    
+    if (result.status === 'ok') {
+        showNotification('Control released - Returning to normal mode');
+        // Reset local mode
+        if (isManualMode) {
+            document.getElementById('modeToggle').checked = false;
+            toggleMode();
+        }
+    } else {
+        showNotification(`Error: ${result.message || 'Failed to release control'}`);
+    }
+    
+    return result;
+}
+
+// Update traffic light display based on hardware status
+function updateTrafficLightDisplay(direction) {
+    const directions = ['south', 'west', 'north', 'east'];
+    
+    // Reset all lights to red
+    directions.forEach(dir => {
+        const lightElement = document.getElementById(`${dir}-light`);
+        const lights = lightElement.querySelectorAll('.light');
+        lights.forEach(l => l.classList.remove('active'));
+        lights[0].classList.add('active'); // Set to red
+        lightElement.parentElement.classList.remove('active-direction');
+    });
+    
+    // Set the active direction to green
+    if (direction) {
+        const selectedLight = document.getElementById(`${direction}-light`);
+        const selectedLights = selectedLight.querySelectorAll('.light');
+        selectedLights.forEach(l => l.classList.remove('active'));
+        selectedLights[2].classList.add('active'); // Set to green
+        selectedLight.parentElement.classList.add('active-direction');
+        currentGreenDirection = direction;
+    }
+}
+
+// Improved status polling - SMOOTHER updates
+function startStatusPolling() {
+    let lastUpdate = 0;
+    const updateInterval = 800; // Update every 800ms
+    
+    setInterval(async () => {
+        const now = Date.now();
+        if (now - lastUpdate < updateInterval) return;
+        
+        if (connectionStatus === 'connected' || connectionStatus === 'connecting') {
+            const connected = await checkConnection();
+            if (connected) {
+                const status = await getStatus();
+                if (status) {
+                    updateDashboardWithStatus(status);
+                    lastUpdate = now;
+                }
+            }
+        }
+    }, 300); // Check every 300ms but only update every 800ms
+}
+// Update dashboard based on status - SMOOTHER updates
+function updateDashboardWithStatus(status) {
+    // Only update if traffic lights data exists
+    if (status.traffic_lights) {
+        // Update each direction based on ACTUAL prototype state
+        Object.keys(status.traffic_lights).forEach(direction => {
+            const lightState = status.traffic_lights[direction];
+            const lightElement = document.getElementById(`${direction}-light`);
+            const lights = lightElement.querySelectorAll('.light');
+            
+            // Only update if the state actually changed
+            const currentActive = Array.from(lights).findIndex(light => 
+                light.classList.contains('active')
+            );
+            
+            let shouldBeActive = -1;
+            if (lightState === 'red') shouldBeActive = 0;
+            else if (lightState === 'yellow') shouldBeActive = 1;
+            else if (lightState === 'green') shouldBeActive = 2;
+            
+            // Only update if state changed
+            if (currentActive !== shouldBeActive) {
+                // Reset all lights for this direction
+                lights.forEach(l => l.classList.remove('active'));
+                lightElement.parentElement.classList.remove('active-direction');
+                
+                // Set active light based on ACTUAL prototype state
+                if (shouldBeActive >= 0) {
+                    lights[shouldBeActive].classList.add('active');
+                    if (shouldBeActive === 2) { // Green light
+                        lightElement.parentElement.classList.add('active-direction');
+                    }
+                }
+            }
+        });
+    }
+    
+    // Update mode display
+    const modeInfo = document.getElementById('modeInfo');
+    if (status.mode === "forced") {
+        if (!modeInfo.classList.contains('manual')) {
+            modeInfo.className = 'mode-info manual';
+            modeInfo.innerHTML = '<i class="fas fa-hand-pointer"></i> MANUAL MODE: System controlled';
+        }
+    } else {
+        if (modeInfo.classList.contains('manual')) {
+            modeInfo.className = 'mode-info';
+            modeInfo.innerHTML = '<i class="fas fa-robot"></i> AUTO MODE: Displaying real traffic light status';
+        }
+    }
+    
+    // Update emergency status
+    if (status.emergency_detected) {
+        showNotification(`EMERGENCY: ${status.emergency_direction.toUpperCase()} direction has priority`);
+    }
+}// Simulate traffic light cycling for demo
+let demoCycleInterval;
+function startDemoCycle() {
+    if (demoCycleInterval) clearInterval(demoCycleInterval);
+    
+    demoCycleInterval = setInterval(() => {
+        if (!isManualMode) {
+            // Rotate the green light between directions
+            const directions = ['south', 'west', 'north', 'east'];
+            const currentIndex = directions.indexOf(currentGreenDirection);
+            const nextIndex = (currentIndex + 1) % directions.length;
+            currentGreenDirection = directions[nextIndex];
+            
+            // Update display
+            updateTrafficLightDisplay(currentGreenDirection);
+        }
+    }, 5000); // Change every 5 seconds
+}
+
+// Demo function to show traffic light cycling when no real data
+function showDemoTrafficLights() {
+    const directions = ['south', 'west', 'north', 'east'];
+    const demoStates = ['red', 'yellow', 'green'];
+    
+    // Cycle through demo states
+    directions.forEach((dir, index) => {
+        const lightElement = document.getElementById(`${dir}-light`);
+        const lights = lightElement.querySelectorAll('.light');
+        
+        // Reset all lights
+        lights.forEach(l => l.classList.remove('active'));
+        
+        // Set demo state (cycling through colors)
+        const demoState = demoStates[index % 3];
+        if (demoState === 'red') {
+            lights[0].classList.add('active');
+        } else if (demoState === 'yellow') {
+            lights[1].classList.add('active');
+        } else if (demoState === 'green') {
+            lights[2].classList.add('active');
+            lightElement.parentElement.classList.add('active-direction');
+        }
+    });
+}        // Navigation functionality
+        function toggleNav() {
+            const nav = document.getElementById('verticalNav');
+            const overlay = document.getElementById('navOverlay');
+            nav.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeNav() {
+            const nav = document.getElementById('verticalNav');
+            const overlay = document.getElementById('navOverlay');
+            nav.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // Go to home function
+        function goToHome() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+            // Update active nav link
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            document.querySelector('a[href="#home"]').classList.add('active');
+        }
+
+        // Close nav when clicking overlay
+        document.getElementById('navOverlay').addEventListener('click', closeNav);
+
+        // Update active nav link on scroll
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('.main-section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').substring(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Header scroll effect - keep header visible until About section
+            const header = document.getElementById('mainHeader');
+            const aboutSection = document.getElementById('about');
+            const aboutTop = aboutSection.offsetTop;
+            
+            if (window.scrollY > 50 && window.scrollY < (aboutTop - 100)) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Initialize traffic system
+        function initializeTrafficSystem() {
+            // Don't start auto mode - we'll sync with the actual hardware
+            updateLogCounter();
+            initializeResults();
+            
+            // Initialize Raspberry Pi connection
+            checkConnection().then(connected => {
+                if (connected) {
+                    startStatusPolling();
+                    // Get initial status
+                    getStatus().then(status => {
+                        if (status) {
+                            // Sync with actual hardware state
+                            if (status.mode === "forced" && status.forced_mode && status.forced_mode.color === "green") {
+                                // If hardware is in forced green mode, update display accordingly
+                                updateTrafficLightDisplay(currentGreenDirection);
+                            } else if (status.emergency_detected) {
+                                // If emergency is active, show the emergency direction
+                                updateTrafficLightDisplay(status.emergency_direction);
+                            }
+                            // Note: In normal mode, we rely on status polling to stay in sync
+                        }
+                    });
+                }
+            });
+        }
+
+        // Manual mode - user clicks to set green direction
+        async function setManualDirection(direction) {
+            if (!isManualMode) return;
+            
+            // Send command to Raspberry Pi to set the specific direction to green
+            const result = await setTrafficLightDirection(direction, 30);
+            
+            if (result.status === 'ok') {
+                // Update local display
+                updateTrafficLightDisplay(direction);
+                showNotification(`Manual control: ${direction.toUpperCase()} direction set to GREEN`);
+            }
+        }
+
+// Toggle between auto and manual mode
+function toggleMode() {
+    isManualMode = !isManualMode;
+    const modeInfo = document.getElementById('modeInfo');
+    const directions = document.querySelectorAll('.traffic-direction');
+
+    if (isManualMode) {
+        // Manual mode
+        modeInfo.className = 'mode-info manual';
+        modeInfo.innerHTML = '<i class="fas fa-hand-pointer"></i> MANUAL MODE: Click any direction to set GREEN';
+        
+        // Enable manual control
+        directions.forEach(dir => {
+            dir.classList.add('manual-enabled');
+        });
+        
+        // Stop demo cycling
+        if (demoCycleInterval) clearInterval(demoCycleInterval);
+        
+        showNotification('Manual control activated - Click traffic lights to control');
+    } else {
+        // Auto mode - Display real status
+        modeInfo.className = 'mode-info';
+        modeInfo.innerHTML = '<i class="fas fa-robot"></i> AUTO MODE: Displaying real traffic light status';
+        
+        // Disable manual control
+        directions.forEach(dir => {
+            dir.classList.remove('manual-enabled');
+        });
+        
+        // Start demo cycling if no real data
+        startDemoCycle();
+        
+        // Release control on Raspberry Pi and refresh status
+        releaseControl().then(() => {
+            // Force a status update to show current traffic light states
+            getStatus().then(status => {
+                if (status) {
+                    updateDashboardWithStatus(status);
+                }
+            });
+        });
+        
+        showNotification('Auto mode activated - Displaying real traffic light status');
+    }
+}
+        // Trigger system halt (All Red)
+        async function triggerSystemHalt() {
+            // Send command to Raspberry Pi to set all red
+            const result = await setAllRed(10);
+            
+            if (result.status === 'ok') {
+                showNotification('SYSTEM HALT: All directions set to RED');
+            }
+        }
+
+        // Add entry to emergency log
+        function addToEmergencyLog(vehicleType, timestamp) {
+            const logEntry = {
+                id: logIdCounter++,
+                type: vehicleType,
+                time: timestamp,
+                displayTime: formatTime(timestamp)
+            };
+
+            // Add to beginning of array (newest first)
+            emergencyLog.unshift(logEntry);
+
+            // Limit to 5 entries
+            if (emergencyLog.length > MAX_LOG_ENTRIES) {
+                emergencyLog.pop(); // Remove oldest entry
+            }
+
+            updateEmergencyLogDisplay();
+            updateLogCounter();
+            
+            // Update charts
+            updateChartsWithLogData(vehicleType, timestamp);
+        }
+
+        // Update emergency log display
+        function updateEmergencyLogDisplay() {
+            const logBody = document.getElementById('emergencyLogBody');
+            const emptyMessage = document.getElementById('emptyLogMessage');
+
+            logBody.innerHTML = '';
+
+            if (emergencyLog.length === 0) {
+                emptyMessage.style.display = 'block';
+                return;
+            }
+
+            emptyMessage.style.display = 'none';
+
+            emergencyLog.forEach(entry => {
+                const row = document.createElement('tr');
+                
+                // Determine vehicle type class
+                let typeClass = '';
+                let typeText = '';
+                switch(entry.type) {
+                    case 'ambulance':
+                        typeClass = 'ambulance';
+                        typeText = 'AMB';
+                        break;
+                    case 'police':
+                        typeClass = 'police';
+                        typeText = 'POL';
+                        break;
+                    case 'fireTruck':
+                        typeClass = 'fire';
+                        typeText = 'FIR';
+                        break;
+                }
+
+                row.innerHTML = `
+                    <td>#${entry.id.toString().padStart(3, '0')}</td>
+                    <td><span class="vehicle-type ${typeClass}">${typeText}</span></td>
+                    <td>${entry.displayTime}</td>
+                `;
+                
+                logBody.appendChild(row);
+            });
+        }
+
+        // Update log counter
+        function updateLogCounter() {
+            const counter = document.getElementById('logCounter');
+            counter.textContent = `${emergencyLog.length}/${MAX_LOG_ENTRIES}`;
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.remove('hidden');
+            
+            // Auto-hide after 4 seconds
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Simulate emergency vehicle detection
+        function simulateEmergencyDetection() {
+            const now = new Date();
+            const types = ['ambulance', 'police', 'fireTruck'];
+            const randomType = types[Math.floor(Math.random() * types.length)];
+            const currentHour = now.getHours();
+            const shift = currentHour >= 7 && currentHour < 19 ? 'Day Shift (7am-7pm)' : 'Night Shift (7pm-7am)';
+            
+            // Update emergency vehicles tracking
+            emergencyVehicles[randomType]++;
+            emergencyVehicles.total++;
+            
+            if (!emergencyVehicles.firstDetection) {
+                emergencyVehicles.firstDetection = now;
+                document.getElementById('detectionSince').textContent = 
+                    `Detected since ${formatTime(now)}`;
+            }
+            
+            emergencyVehicles.lastDetection = now;
+            document.getElementById('lastDetectionTime').textContent = formatTime(now);
+            document.getElementById('emergencyCount').textContent = emergencyVehicles.total;
+            
+            // Add to emergency log
+            addToEmergencyLog(randomType, now);
+            
+            // Update analytics data for all levels
+            updateAnalyticsData(randomType, shift);
+            
+            showNotification(`🚨 ${randomType.toUpperCase()} detected at ${formatTime(now)} (${shift})`);
+        }
+
+        // Update analytics data for all levels when emergency vehicle is detected
+        function updateAnalyticsData(vehicleType, shift) {
+            const now = new Date();
+            const currentYear = now.getFullYear().toString();
+            const currentMonth = now.toLocaleString('en', { month: 'short' });
+            const currentDay = now.getDate();
+            const currentWeek = `Week ${Math.ceil(currentDay / 7)}`;
+            
+            console.log('Updating analytics for:', {
+                vehicleType, shift, currentYear, currentMonth, currentWeek, currentDay
+            });
+            
+            // Update shifts level
+            if (resultsData.years[currentYear] && 
+                resultsData.years[currentYear].months[currentMonth] &&
+                resultsData.years[currentYear].months[currentMonth].weeks[currentWeek] &&
+                resultsData.years[currentYear].months[currentMonth].weeks[currentWeek].days[`Day ${currentDay}`] &&
+                resultsData.years[currentYear].months[currentMonth].weeks[currentWeek].days[`Day ${currentDay}`].shifts[shift]) {
+                
+                // Update shift data
+                resultsData.years[currentYear].months[currentMonth].weeks[currentWeek].days[`Day ${currentDay}`].shifts[shift][vehicleType]++;
+                console.log('Updated shift:', shift, vehicleType, resultsData.years[currentYear].months[currentMonth].weeks[currentWeek].days[`Day ${currentDay}`].shifts[shift][vehicleType]);
+                
+                // Update day data
+                resultsData.years[currentYear].months[currentMonth].weeks[currentWeek].days[`Day ${currentDay}`][vehicleType]++;
+                console.log('Updated day:', `Day ${currentDay}`, vehicleType, resultsData.years[currentYear].months[currentMonth].weeks[currentWeek].days[`Day ${currentDay}`][vehicleType]);
+                
+                // Update week data
+                resultsData.years[currentYear].months[currentMonth].weeks[currentWeek][vehicleType]++;
+                console.log('Updated week:', currentWeek, vehicleType, resultsData.years[currentYear].months[currentMonth].weeks[currentWeek][vehicleType]);
+                
+                // Update month data
+                resultsData.years[currentYear].months[currentMonth][vehicleType]++;
+                console.log('Updated month:', currentMonth, vehicleType, resultsData.years[currentYear].months[currentMonth][vehicleType]);
+                
+                // Update year data
+                resultsData.years[currentYear][vehicleType]++;
+                console.log('Updated year:', currentYear, vehicleType, resultsData.years[currentYear][vehicleType]);
+                
+                // Always refresh the chart and stats, no matter what level we're viewing
+                updateResultsChart();
+                updateStatsPanel();
+                updateComparisonPanel();
+                
+                console.log('Chart refreshed for current drilldown level:', currentDrilldown.level);
+            } else {
+                console.log('Could not update analytics - data structure not found');
+            }
+        }  
+        // Format time for display with real current time
+        function formatTime(date) {
+            let hours = date.getHours();
+            let minutes = date.getMinutes();
+            let seconds = date.getSeconds();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            
+            hours = hours % 12;
+            hours = hours ? hours : 12; // Convert 0 to 12
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            
+            return `${hours}:${minutes}:${seconds} ${ampm}`;
+        }     
+        // Update Date and Time with Real Current Time
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Format date: Monday, November 11, 2024
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+            
+            // Format time: 7:46:16 PM
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            
+            hours = hours % 12;
+            hours = hours ? hours : 12; // Convert 0 to 12
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            
+            document.getElementById('currentTime').textContent = `${hours}:${minutes}:${seconds} ${ampm}`;
+        }
+        // Simulated weather
+        function updateSimulatedWeather() {
+            const temperatures = [25.5, 26.0, 26.5, 27.0];
+            const humidity = [70, 71, 72, 69];
+            const conditions = ['Sunny', 'Cloudy', 'Rain'];
+            
+            const randomTemp = temperatures[Math.floor(Math.random() * temperatures.length)];
+            const randomHumidity = humidity[Math.floor(Math.random() * humidity.length)];
+            const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+            
+            document.getElementById('weatherTemp').textContent = `${randomTemp}°C`;
+            document.getElementById('weatherDesc').textContent = `${randomHumidity}% • ${randomCondition}`;
+        }
+        
+        // Update charts with log data
+        function updateChartsWithLogData(vehicleType, timestamp) {
+            const hour = timestamp.getHours();
+            
+            // Update hourly data
+            hourlyData[vehicleType][hour]++;
+            
+            // Update daily totals
+            dailyTotals[vehicleType]++;
+            
+            // Update line chart
+            if (window.lineChart) {
+                // Find the dataset index for this vehicle type
+                let datasetIndex = -1;
+                window.lineChart.data.datasets.forEach((dataset, index) => {
+                    if (dataset.label.toUpperCase() === vehicleType.toUpperCase()) {
+                        datasetIndex = index;
+                    }
+                });
+                
+                if (datasetIndex !== -1) {
+                    // Update the data point for the current hour
+                    const hourIndex = getHourIndex(hour);
+                    if (hourIndex !== -1) {
+                        window.lineChart.data.datasets[datasetIndex].data[hourIndex] = hourlyData[vehicleType][hour];
+                        window.lineChart.update('none');
+                    }
+                }
+            }
+            
+            // Update pie chart
+            if (window.pieChart) {
+                // Find the index for this vehicle type
+                let dataIndex = -1;
+                window.pieChart.data.labels.forEach((label, index) => {
+                    if (label.toUpperCase() === vehicleType.toUpperCase()) {
+                        dataIndex = index;
+                    }
+                });
+                
+                if (dataIndex !== -1) {
+                    window.pieChart.data.datasets[0].data[dataIndex] = dailyTotals[vehicleType];
+                    window.pieChart.update('none');
+                }
+            }
+        }
+        
+        // Helper function to get hour index for line chart
+        function getHourIndex(hour) {
+            const hourLabels = [6, 8, 10, 12, 14, 16, 18, 20, 22];
+            
+            // Find the closest hour label
+            for (let i = 0; i < hourLabels.length; i++) {
+                if (hour >= hourLabels[i] && (i === hourLabels.length - 1 || hour < hourLabels[i + 1])) {
+                    return i;
+                }
+            }
+            return -1; // Not found
+        }
+        
+        // Initialize Charts
+        function initializeCharts() {
+            // Line Chart - Vehicle Detections Over Time
+            const lineCtx = document.getElementById('lineChart').getContext('2d');
+            window.lineChart = new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: ['6:00', '8:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'],
+                    datasets: [
+                        {
+                            label: 'AMBULANCE',
+                            data: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                            borderColor: '#ffffff',
+                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'POLICE',
+                            data: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'FIRE TRUCK',
+                            data: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#e0e0e0',
+                                font: { size: 12 },
+                                padding: 15
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'VEHICLE DETECTIONS OVER TIME',
+                            color: '#e0e0e0',
+                            font: { size: 14 }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#b0bec5', font: { size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#b0bec5', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+            
+            // Pie Chart - Today's Vehicles Distribution
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            window.pieChart = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['AMBULANCE', 'POLICE', 'FIRE TRUCK'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#ffffff', '#3498db', '#e74c3c'],
+                        borderColor: ['#bdc3c7', '#2980b9', '#c0392b'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#e0e0e0',
+                                font: { size: 12 },
+                                padding: 15
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: "TODAY'S VEHICLES",
+                            color: '#e0e0e0',
+                            font: { size: 14 }
+                        }
+                    },
+                    cutout: '50%'
+                }
+            });
+        }
+
+        // Initialize Results
+        function initializeResults() {
+            updateResultsChart();
+            updateStatsPanel();
+            updateDrilldownControls();
+            updateComparisonPanel();
+        }
+
+        // Update results chart
+        function updateResultsChart() {
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (window.resultsChartInstance) {
+                window.resultsChartInstance.destroy();
+            }
+            
+            const labels = Object.keys(currentDrilldown.data);
+            const ambulanceData = labels.map(label => currentDrilldown.data[label].ambulance);
+            const policeData = labels.map(label => currentDrilldown.data[label].police);
+            const fireTruckData = labels.map(label => currentDrilldown.data[label].fireTruck);
+            
+            console.log('Chart data for level', currentDrilldown.level, ':', {
+                labels: labels,
+                ambulance: ambulanceData,
+                police: policeData,
+                fireTruck: fireTruckData
+            });
+
+            window.resultsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Ambulance',
+                            data: ambulanceData,
+                            backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                            borderColor: '#ffffff',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Police',
+                            data: policeData,
+                            backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                            borderColor: '#3498db',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Fire Truck',
+                            data: fireTruckData,
+                            backgroundColor: 'rgba(231, 76, 60, 0.7)',
+                            borderColor: '#e74c3c',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#e0e0e0',
+                                font: { size: 12 },
+                                padding: 15
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: getChartTitle(),
+                            color: '#e0e0e0',
+                            font: { size: 16 }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            // Show tooltip even for zero values
+                            filter: function(tooltipItem) {
+                                return true; // Show all tooltips
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#b0bec5', font: { size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#b0bec5', font: { size: 11 } }
+                        }
+                    },
+                    // Make ALL elements (bars) interactive, even with zero values
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    },
+                    // Enable events for all elements
+                    events: ['click', 'mousemove'],
+                    // Make sure all bars are considered for hit detection
+                    elements: {
+                        bar: {
+                            borderWidth: 2,
+                            // Make zero-value bars still clickable
+                            hoverBackgroundColor: function(context) {
+                                const dataset = context.dataset;
+                                const index = context.dataIndex;
+                                const value = dataset.data[index];
+                                // Return hover color even for zero values
+                                return dataset.backgroundColor;
+                            }
+                        }
+                    },
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const element = elements[0];
+                            const index = element.index;
+                            const label = Object.keys(currentDrilldown.data)[index];
+                            
+                            // Check if we can drill down further
+                            const canDrillDown = canDrillDownToNextLevel(label);
+                            if (canDrillDown) {
+                                drillDown(label);
+                            } else {
+                                showNotification(`No further data available for ${label}`);
+                            }
+                        }
+                    },
+                    onHover: (evt, elements) => {
+                        // Change cursor to pointer when hovering over any bar
+                        if (elements.length > 0) {
+                            evt.native.target.style.cursor = 'pointer';
+                        } else {
+                            evt.native.target.style.cursor = 'default';
+                        }
+                    }
+                }
+            });
+        }
+
+        // Helper function to check if we can drill down further
+        function canDrillDownToNextLevel(selectedItem) {
+            switch(currentDrilldown.level) {
+                case 'years':
+                    return currentDrilldown.data[selectedItem] && 
+                           currentDrilldown.data[selectedItem].months && 
+                           Object.keys(currentDrilldown.data[selectedItem].months).length > 0;
+                case 'months':
+                    return currentDrilldown.data[selectedItem] && 
+                           currentDrilldown.data[selectedItem].weeks && 
+                           Object.keys(currentDrilldown.data[selectedItem].weeks).length > 0;
+                case 'weeks':
+                    return currentDrilldown.data[selectedItem] && 
+                           currentDrilldown.data[selectedItem].days && 
+                           Object.keys(currentDrilldown.data[selectedItem].days).length > 0;
+                case 'days':
+                    return currentDrilldown.data[selectedItem] && 
+                           currentDrilldown.data[selectedItem].shifts && 
+                           Object.keys(currentDrilldown.data[selectedItem].shifts).length > 0;
+                default:
+                    return false;
+            }
+        }
+
+        // Get chart title based on current drilldown level
+        function getChartTitle() {
+            switch(currentDrilldown.level) {
+                case 'years': return 'Emergency Vehicles by Year';
+                case 'months': return `Emergency Vehicles in ${currentDrilldown.selected} - By Month`;
+                case 'weeks': return `Emergency Vehicles in ${currentDrilldown.parentMonth} ${currentDrilldown.parentYear} - By Week`;
+                case 'days': return `Emergency Vehicles in ${currentDrilldown.parentWeek} of ${currentDrilldown.parentMonth} - By Day`;
+                case 'shifts': return `Emergency Vehicles on ${currentDrilldown.parentDay} - By Shift`;
+                default: return 'Emergency Vehicle Statistics';
+            }
+        }
+
+        // Drill down to next level
+        function drillDown(selectedItem) {
+            let newLevel, newData, newSelected;
+            
+            switch(currentDrilldown.level) {
+                case 'years':
+                    newLevel = 'months';
+                    newData = currentDrilldown.data[selectedItem].months;
+                    newSelected = selectedItem;
+                    currentDrilldown.parentYear = selectedItem;
+                    break;
+                case 'months':
+                    newLevel = 'weeks';
+                    newData = currentDrilldown.data[selectedItem].weeks;
+                    newSelected = selectedItem;
+                    currentDrilldown.parentMonth = selectedItem;
+                    break;
+                case 'weeks':
+                    newLevel = 'days';
+                    newData = currentDrilldown.data[selectedItem].days;
+                    newSelected = selectedItem;
+                    currentDrilldown.parentWeek = selectedItem;
+                    break;
+                case 'days':
+                    newLevel = 'shifts';
+                    newData = currentDrilldown.data[selectedItem].shifts;
+                    newSelected = selectedItem;
+                    currentDrilldown.parentDay = selectedItem;
+                    break;
+                default:
+                    showNotification('Cannot drill down further');
+                    return; // Cannot drill down further
+            }
+            
+            // Check if the next level has data
+            if (!newData || Object.keys(newData).length === 0) {
+                showNotification(`No data available for ${selectedItem}`);
+                return;
+            }
+            
+            currentDrilldown.level = newLevel;
+            currentDrilldown.data = newData;
+            currentDrilldown.selected = newSelected;
+            
+            updateResultsChart();
+            updateStatsPanel();
+            updateDrilldownControls();
+            updateComparisonPanel();
+        }
+        
+        // Drill up to previous level
+        function drillUp() {
+            let newLevel, newData, newSelected;
+            
+            switch(currentDrilldown.level) {
+                case 'months':
+                    newLevel = 'years';
+                    newData = resultsData.years;
+                    newSelected = currentDrilldown.parentYear;
+                    break;
+                case 'weeks':
+                    newLevel = 'months';
+                    newData = resultsData.years[currentDrilldown.parentYear].months;
+                    newSelected = currentDrilldown.parentMonth;
+                    break;
+                case 'days':
+                    newLevel = 'weeks';
+                    newData = resultsData.years[currentDrilldown.parentYear].months[currentDrilldown.parentMonth].weeks;
+                    newSelected = currentDrilldown.parentWeek;
+                    break;
+                case 'shifts':
+                    newLevel = 'days';
+                    newData = resultsData.years[currentDrilldown.parentYear].months[currentDrilldown.parentMonth].weeks[currentDrilldown.parentWeek].days;
+                    newSelected = currentDrilldown.parentDay;
+                    break;
+                default:
+                    return; // Cannot drill up further
+            }
+            
+            currentDrilldown.level = newLevel;
+            currentDrilldown.data = newData;
+            currentDrilldown.selected = newSelected;
+            
+            updateResultsChart();
+            updateStatsPanel();
+            updateDrilldownControls();
+            updateComparisonPanel();
+        }
+
+        // Update drilldown controls
+        function updateDrilldownControls() {
+            const controls = document.getElementById('drilldownControls');
+            controls.innerHTML = '';
+            
+            // Add drill up button if not at top level
+            if (currentDrilldown.level !== 'years') {
+                const upButton = document.createElement('button');
+                upButton.className = 'drilldown-btn';
+                upButton.innerHTML = '<i class="fas fa-arrow-up"></i> Back';
+                upButton.onclick = drillUp;
+                controls.appendChild(upButton);
+            }
+            
+            // Add current level indicator
+            const indicator = document.createElement('div');
+            indicator.className = 'drilldown-btn';
+            indicator.style.cursor = 'default';
+            indicator.style.background = 'rgba(0, 255, 128, 0.2)';
+            indicator.textContent = `Level: ${currentDrilldown.level.charAt(0).toUpperCase() + currentDrilldown.level.slice(1)}`;
+            controls.appendChild(indicator);
+        }
+
+        // Update stats panel
+        function updateStatsPanel() {
+            const statsPanel = document.getElementById('statsPanel');
+            const currentData = currentDrilldown.data;
+            
+            // Calculate totals
+            let totalAmbulance = 0;
+            let totalPolice = 0;
+            let totalFireTruck = 0;
+            
+            Object.keys(currentData).forEach(key => {
+                totalAmbulance += currentData[key].ambulance;
+                totalPolice += currentData[key].police;
+                totalFireTruck += currentData[key].fireTruck;
+            });
+            
+            const totalEmergency = totalAmbulance + totalPolice + totalFireTruck;
+            
+            statsPanel.innerHTML = `
+                <div class="stat-card">
+                    <h4>Total Ambulance</h4>
+                    <div class="stat-value">${totalAmbulance}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Police</h4>
+                    <div class="stat-value">${totalPolice}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Fire Truck</h4>
+                    <div class="stat-value">${totalFireTruck}</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Emergency</h4>
+                    <div class="stat-value">${totalEmergency}</div>
+                </div>
+            `;
+        }
+
+        // Update comparison panel
+        function updateComparisonPanel() {
+            const comparisonPanel = document.getElementById('comparisonPanel');
+            const currentData = currentDrilldown.data;
+            const keys = Object.keys(currentData);
+            
+            if (keys.length === 0) {
+                comparisonPanel.innerHTML = '<h4>Comparison</h4><div class="comparison-text">No data available for comparison.</div>';
+                return;
+            }
+            
+            // Find highest and lowest
+            let highestKey = keys[0];
+            let lowestKey = keys[0];
+            let highestTotal = currentData[highestKey].ambulance + currentData[highestKey].police + currentData[highestKey].fireTruck;
+            let lowestTotal = highestTotal;
+            
+            keys.forEach(key => {
+                const total = currentData[key].ambulance + currentData[key].police + currentData[key].fireTruck;
+                if (total > highestTotal) {
+                    highestTotal = total;
+                    highestKey = key;
+                }
+                if (total < lowestTotal) {
+                    lowestTotal = total;
+                    lowestKey = key;
+                }
+            });
+            
+            let comparisonText = '';
+            
+            switch(currentDrilldown.level) {
+                case 'years':
+                    comparisonText = `In the current view, ${highestKey} has the highest number of emergency vehicles with ${highestTotal} detections, while ${lowestKey} has the lowest with ${lowestTotal} detections.`;
+                    break;
+                case 'months':
+                    comparisonText = `In ${currentDrilldown.parentYear}, ${highestKey} had the highest number of emergency vehicles with ${highestTotal} detections, while ${lowestKey} had the lowest with ${lowestTotal} detections.`;
+                    break;
+                case 'weeks':
+                    comparisonText = `In ${currentDrilldown.parentMonth} ${currentDrilldown.parentYear}, ${highestKey} had the highest number of emergency vehicles with ${highestTotal} detections, while ${lowestKey} had the lowest with ${lowestTotal} detections.`;
+                    break;
+                case 'days':
+                    comparisonText = `In ${currentDrilldown.parentWeek} of ${currentDrilldown.parentMonth}, ${highestKey} had the highest number of emergency vehicles with ${highestTotal} detections, while ${lowestKey} had the lowest with ${lowestTotal} detections.`;
+                    break;
+                case 'shifts':
+                    comparisonText = `On ${currentDrilldown.parentDay}, the ${highestKey} had more emergency vehicle activity with ${highestTotal} detections compared to the ${lowestKey} with ${lowestTotal} detections.`;
+                    break;
+            }
+            
+            comparisonPanel.innerHTML = `
+                <h4>Comparison Analysis</h4>
+                <div class="comparison-text">${comparisonText}</div>
+            `;
+        }
+        
+        // Initialize today's data structure if it doesn't exist
+        function initializeTodaysData() {
+            const now = new Date();
+            const currentYear = now.getFullYear().toString();
+            const currentMonth = now.toLocaleString('en', { month: 'short' });
+            const currentDay = now.getDate();
+            const currentWeek = `Week ${Math.ceil(currentDay / 7)}`;
+            const currentHour = now.getHours();
+            const shift = currentHour >= 7 && currentHour < 19 ? 'Day Shift (7am-7pm)' : 'Night Shift (7pm-7am)';
+            
+            // Make sure today's data structure exists
+            if (!resultsData.years[currentYear]) {
+                resultsData.years[currentYear] = { ambulance: 0, police: 0, fireTruck: 0, months: {} };
+            }
+            if (!resultsData.years[currentYear].months[currentMonth]) {
+                resultsData.years[currentYear].months[currentMonth] = { ambulance: 0, police: 0, fireTruck: 0, weeks: {} };
+            }
+            if (!resultsData.years[currentYear].months[currentMonth].weeks[currentWeek]) {
+                resultsData.years[currentYear].months[currentMonth].weeks[currentWeek] = { ambulance: 0, police: 0, fireTruck: 0, days: {} };
+            }
+            if (!resultsData.years[currentYear].months[currentMonth].weeks[currentWeek].days[`Day ${currentDay}`]) {
+                resultsData.years[currentYear].months[currentMonth].weeks[currentWeek].days[`Day ${currentDay}`] = { 
+                    ambulance: 0, police: 0, fireTruck: 0, 
+                    shifts: {
+                        'Day Shift (7am-7pm)': { ambulance: 0, police: 0, fireTruck: 0 },
+                        'Night Shift (7pm-7am)': { ambulance: 0, police: 0, fireTruck: 0 }
+                    }
+                };
+            }
+        }
+
+       // Initialize everything
+document.addEventListener('DOMContentLoaded', function() {
+    updateDateTime();
+    updateSimulatedWeather();
+    initializeCharts();
+    initializeTrafficSystem();
+    initializeTodaysData();
+    
+    setInterval(updateDateTime, 1000);
+    setInterval(simulateEmergencyDetection, Math.random() * 8000 + 4000);
+    setInterval(updateSimulatedWeather, 300000);
+    
+    // Start demo cycling for auto mode
+    startDemoCycle();
+    
+    // Mode toggle event
+    document.getElementById('modeToggle').addEventListener('change', toggleMode);
+    
+    document.querySelector('.logout-btn').addEventListener('click', function() {
+        showNotification('Logout functionality would be implemented here');
+    });
+});
+    </script>
+</body>
+</html>
